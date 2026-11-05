@@ -1,0 +1,7 @@
+Este es el archivo donde se describirá de forma breve el uso de IA así como las herramientas que se utilizarán para ello. 
+
+Teniendo en cuenta que se combinarán varias tecnologías así como documentación para el desarrollo del proyecto propongo usar OpenCode, una herramienta de código abierto que trabaja sobre línea de comandos y que puede acceder de forma sencilla a toda la documentación del proyecto así como escribir código. Los modelos utilizados por la herramienta serán de código abierto, en particular se usa DeepSeek V4.1 Flash Free.
+
+Paralelamente se pueden realizar algunas consultas tanto a los modelos gratis de OpenAI como Anthropic pero no serán centrales en este proyecto. 
+
+En ningún caso se utilizará IA para escribir documentación clave, tanto la memoria como este mismo documento están escritos a mano. 
