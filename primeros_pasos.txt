@@ -1,0 +1,16 @@
+Tras leer la documentación de NuSense y Waymo sobre sus Datasets se extrae la siguiente información de los sensores utilizados:
+
+-NuSense: We use two Renault Zoe supermini electric cars with an identical sensor layout to drive in Boston and Singapore
+
+Utiliza 6 camaras a 12Hz , 1 lidar a 20 Hz y 5 RADAR.
+Front and side cameras have a 70◦ FOV and are offset by 55◦. The rear camera has a FOV of 110◦.
+
+Para sincronización se fusiona el timestamp del Lidar cuando el haz pasa por el centro con el timestamp de la imagen en ese mismo momento. Al tener una diferencia de 12-20Hz algunas mediciones lidar tendrán la misma imagen asociada. 
+
+6x Camera :  RGB, 12Hz capture frequency, 1/1.8” CMOS sensor, 1600 × 900 resolution, auto exposure, JPEG compressed
+1x Lidar : Spinning, 32 beams, 20Hz capture frequency, 360◦ horizontal FOV, −30◦ to 10◦ vertical FOV, ≤ 70m range, ±2cm accuracy, up to 1.4M points per second.
+5x Radar :  ≤ 250m range, 77GHz, FMCW, 13Hz capture frequency, ±0.1km/h vel. accuracy
+GPS & IMU: GPS, IMU, AHRS. 0.2◦ heading, 0.1◦ roll/pitch, 20mm RTK positioning, 1000Hz update rate
+
+
+-Waymo
