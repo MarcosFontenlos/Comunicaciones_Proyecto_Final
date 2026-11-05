@@ -13,4 +13,20 @@ Para sincronización se fusiona el timestamp del Lidar cuando el haz pasa por el
 GPS & IMU: GPS, IMU, AHRS. 0.2◦ heading, 0.1◦ roll/pitch, 20mm RTK positioning, 1000Hz update rate
 
 
--Waymo
+-Waymo : Sensor specitfications
+
+5 Lidar and 5 pinhole cameras.
+
+Lidar : 
+                            TOP              F,SL,SR,R
+VFOV                [-17.6◦, +2.4◦]        [-90◦, 30◦]
+Range (restricted)          75 meters       20 meters
+Returns/shot                 2                   2
+
+
+Cameras : 
+
+             F           FL,FR           SL,SR
+Size    1920x1280      1920x1280       1920x1040
+HFOV       ±25.2◦        ±25.2◦         ±25.2◦   
+
