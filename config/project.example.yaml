@@ -1,0 +1,22 @@
+# Plantilla de configuracion local.
+# Copia este archivo a config/project.yaml y ajusta las rutas.
+# config/project.yaml esta en .gitignore y no se sube a GitHub.
+
+paths:
+  # Raiz donde viven los resultados y el trabajo temporal.
+  data_root: "D:/datasets/Proyecto_Final"
+
+  # Opcionales; por defecto se derivan de data_root.
+  # results_dir: "D:/datasets/Proyecto_Final/results"
+  # work_dir: "D:/datasets/Proyecto_Final/work"
+
+dataset:
+  name: nuscenes
+  version: v1.0-mini
+
+  # Carpeta que contiene v1.0-mini/, samples/, sweeps/ y maps/.
+  # Por defecto: <data_root>/datasets/nuscenes
+  dataroot: "D:/datasets/Proyecto_Final/datasets/nuscenes"
+
+  # Opcional. Por defecto: <dataroot>/can_bus
+  # can_bus_dir: "D:/datasets/Proyecto_Final/datasets/nuscenes/can_bus"

@@ -1,0 +1,13 @@
+# Fase 1 (inventario): configuracion YAML.
+pyyaml
+
+# Notebooks de analisis y figuras.
+jupyterlab
+ipykernel
+pandas
+matplotlib
+
+# Fase 2 (compresion de video y LiDAR):
+opencv-python
+open3d
+tqdm

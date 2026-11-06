@@ -1,0 +1,31 @@
+# Configuracion local con rutas de esta maquina
+config/project.yaml
+config/*.local.yaml
+
+# Entornos y caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+# Notebooks ejecutados: contienen rutas y salidas locales
+notebooks/*.executed.ipynb
+*.nbconvert.ipynb
+
+# Datos y resultados grandes (viven en D:)
+data/
+work/
+results/
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.bin
+*.pcd
+*.ply
+*.laz
+*.log
+
+# Sistema
+.DS_Store
+Thumbs.db
