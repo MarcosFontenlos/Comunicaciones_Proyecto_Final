@@ -1,13 +1,15 @@
-# Fase 1 (inventario): configuracion YAML.
+
+# Fase 1: inventario de nuScenes.
+# Solo se necesita PyYAML para leer config/project.yaml.
 pyyaml
 
-# Notebooks de analisis y figuras.
+# Notebooks: ejecucion, tablas, figuras y kernel de Jupyter.
 jupyterlab
 ipykernel
 pandas
 matplotlib
 
-# Fase 2 (compresion de video y LiDAR):
+# Fase 2: compresion de video y LiDAR.
 opencv-python
 open3d
 tqdm
