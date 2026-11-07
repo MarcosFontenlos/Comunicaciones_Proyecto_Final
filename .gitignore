@@ -15,7 +15,6 @@ notebooks/*.executed.ipynb
 # Datos y resultados grandes (viven en D:)
 data/
 work/
-results/
 *.mp4
 *.avi
 *.mov

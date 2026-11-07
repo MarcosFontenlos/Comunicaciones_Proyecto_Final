@@ -3,19 +3,14 @@
 # config/project.yaml esta en .gitignore y no se sube a GitHub.
 
 paths:
-  # Raiz donde viven los resultados y el trabajo temporal.
+  # Raiz para el trabajo temporal (datos pesados).
   data_root: "D:/datasets/Proyecto_Final"
-
-  # Opcionales; por defecto se derivan de data_root.
-  # results_dir: "D:/datasets/Proyecto_Final/results"
-  # work_dir: "D:/datasets/Proyecto_Final/work"
 
 dataset:
   name: nuscenes
   version: v1.0-mini
 
-  # Carpeta que contiene v1.0-mini/, samples/, sweeps/ y maps/.
-  # Por defecto: <data_root>/datasets/nuscenes
+  # Obligatorio: carpeta que contiene v1.0-mini/, samples/, sweeps/ y maps/.
   dataroot: "D:/datasets/Proyecto_Final/datasets/nuscenes"
 
   # Opcional. Por defecto: <dataroot>/can_bus
