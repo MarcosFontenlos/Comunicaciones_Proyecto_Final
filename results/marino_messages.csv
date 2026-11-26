@@ -1,0 +1,8 @@
+servicio,tipo,banda,frecuencia,bitrate,potencia,tasa_bps,nota_tasa,latencia,cobertura,tasa_legible
+AIS Clase A,seguridad,VHF,"161,975 / 162,025 MHz","9,6 kbps","12,5 W",72.8,media (26 msg/min),2–10 s,20–40 MN,72.80 bps
+DSC Ch70,seguridad,VHF,"156,525 MHz","1,2 kbps",25 W,0.027777777777777776,media (1 msg/h),eventual,~30 MN,0.03 bps
+Inmarsat-C / LRIT,telemetría,L,"1.626,5 MHz",600 bps,7 dBW,0.027777777777777776,media (4 LRIT/día),5–60 s,global,0.03 bps
+LTE costero 800 MHz,banda ancha,UHF,800 MHz,10 MHz,23 dBm,5000000.0,pico en puerto,20–50 ms,~40 km,5.0 Mbps
+"5G costero 3,5 GHz",banda ancha,SHF,"3,5 GHz",40 MHz,23 dBm,20000000.0,pico en puerto,10–30 ms,~14 km,20.0 Mbps
+VSAT Ku,banda ancha,SHF,12–14 GHz,1–5 Mbps,—,2000000.0,declarada,500–700 ms,global,2.0 Mbps
+Starlink Maritime,banda ancha,Ku/Ka,10–30 GHz,8–25 Mbps,—,15000000.0,declarada,25–60 ms,global (mar),15.0 Mbps

@@ -1,7 +1,83 @@
-Este es el archivo donde se describirá de forma breve el uso de IA así como las herramientas que se utilizarán para ello. 
+Bitácora de uso de IA
+=====================
 
-Teniendo en cuenta que se combinarán varias tecnologías así como documentación para el desarrollo del proyecto propongo usar OpenCode, una herramienta de código abierto que trabaja sobre línea de comandos y que puede acceder de forma sencilla a toda la documentación del proyecto así como escribir código. Los modelos utilizados por la herramienta serán de código abierto, en particular se usa DeepSeek V4.1 Flash Free.
+Este es el archivo donde se describe de forma breve el uso de IA en el proyecto, las herramientas empleadas y las decisiones que se tomaron con su ayuda.
 
-Paralelamente se pueden realizar algunas consultas tanto a los modelos gratis de OpenAI como Anthropic pero no serán centrales en este proyecto. 
+Herramientas
+------------
 
-En ningún caso se utilizará IA para escribir documentación clave, tanto la memoria como este mismo documento están escritos a mano. 
+- OpenCode, herramienta de código abierto que trabaja sobre línea de comandos y accede a la documentación y a los archivos del proyecto.
+- Modelo principal: DeepSeek V4.1 Flash Free.
+- Consultas puntuales a modelos gratuitos de OpenAI y Anthropic, no centrales en el proyecto.
+- Entorno de ejecución: Python 3.11.9, Jupyter, ffmpeg 9.0.2, open3d 0.20.0, pandas, numpy, scipy y matplotlib.
+
+Alcance del uso
+---------------
+
+La IA se ha usado para:
+
+- explorar la estructura de nuScenes y proponer la lectura directa de sus JSON;
+- escribir y refactorizar los notebooks, manteniéndolos autocontenidos;
+- revisar las ecuaciones de los presupuestos de enlace y detectar incoherencias aritméticas;
+- redactar borradores de resultados y conclusiones para que yo los revisara;
+- ordenar este registro.
+
+La IA no ha decidido los supuestos del proyecto, no ha validado por sí sola los resultados y no ha redactado la memoria final. Cada cifra que aparece en los notebooks se contrasta con los CSV de results/ o con la salida de la celda correspondiente. La memoria y este documento se revisan y se pasan a mano antes de la entrega.
+
+Fase 1. Inventario de sensores
+------------------------------
+
+- Lectura directa de v1.0-mini sin nuscenes-devkit: se recorren los JSON de samples, sweeps y sensores, y se calculan bytes almacenados, duración real y tasa por canal.
+- Frecuencias de partida: 6 cámaras a 12 Hz, 1 LiDAR a 20 Hz y 5 radares a 13 Hz. Las tasas efectivas medidas son 11,88 Hz, 20,0 Hz y 13,49 Hz, porque se calculan como registros entre la duración real de cada canal.
+- Resultado: línea base de 217,18 Mbps, con 101,8 Mbps de vídeo, 111,2 Mbps de LiDAR y 4,16 Mbps de radar.
+- La IA ayudó a estructurar el notebook y a escribir la CLI, pero las cifras se comprobaron contra results/inventory_sample_data.csv.
+
+Fase 2. Compresión
+------------------
+
+- Vídeo: H.264 con CRF 23, 28 y 32; se miden tasa, PSNR y SSIM contra el JPEG de nuScenes.
+- LiDAR: cuantización a 1 cm, 5 cm y voxel de 0,4 m, seguida de zlib-9; se mide el error geométrico con distancia de Chamfer.
+- Radar: zlib-9 sobre el payload serializado.
+- Perfil equilibrado: 33,80 Mbps (factor 6,43; −84,4 %), con 15,75 Mbps de vídeo, 16,63 de LiDAR y 1,42 de radar.
+- Perfiles conservador y agresivo: 61,35 Mbps (3,54×) y 18,79 Mbps (11,56×).
+- Tiempo real: con el preset medium, 49,87 fps frente a los 71,3 requeridos (factor 0,70); con veryfast, 113,10 fps (factor 1,59), +0,4 % de tasa y −0,4 dB de PSNR.
+- Decisión: cambiar el preset, no recortar sensores. La reducción de cadencia o de cámaras queda como modo degradado para cuando la restricción venga del enlace.
+
+Fase 3. Presupuesto de enlace
+-----------------------------
+
+- División del antiguo notebook 03 en tres notebooks autocontenidos: terrestre, aéreo y marítimo.
+- Terrestre: 5G n78 (3,5 GHz, 40 MHz de uplink) con 3GPP UMa LOS y NLOS. El perfil equilibrado alcanza 3,37 km en LOS y 0,25 km en NLOS; la línea base solo llega a 0,11 km.
+- Aéreo: DJI Matrice 4E con O4 Enterprise en configuración CE. El live view de una cámara alcanza 9,25 km; tres cámaras, 2,81 km; el 4K H.265, 2,36 km; el 4K H.264, 1,01 km; tres cámaras 4K no caben.
+- Marítimo: se modela un buque de carga, no un USV. El tráfico crítico son los mensajes AIS, DSC e Inmarsat-C/LRIT, no vídeo.
+- Inventario marítimo: AIS Clase A a 9,6 kbps con 17–73 bps de tasa media; DSC Ch70 a 1,2 kbps con menos de 0,1 bps; Inmarsat-C/LRIT a 600 bps con 0,03 bps. El total de seguridad y telemetría es de 72,86 bps.
+- Propagación sobre el mar: two-ray con reflexión especular, envolvente de 40·log10(d) tras el punto de ruptura, horizonte radioeléctrico con k = 4/3 y advertencia de ducting.
+- Resultados marítimos: el AIS está limitado por el horizonte (45 km buque–buque y 64 km buque–costa), con 25–29 dB de margen; Inmarsat-C cierra con 2,1 dB; LTE 800 cubre 41 km con 8,6 Mbps; 5G 3,5 GHz cubre 14 km con 16,7 Mbps.
+- Conclusión: en el buque el cuello de botella es la cobertura y la latencia, no la tasa.
+
+Correcciones y aprendizajes
+---------------------------
+
+- Se corrigió el requisito de las cámaras: no es 6×12 ≈ 71,3 Hz, sino 6×11,88 ≈ 71,3 Hz. Del mismo modo, los radares son 5×13,49 ≈ 67,5 Hz, no 12×5.
+- Se corrigió el factor de escalado serie/paralelo: es 1,44 (48,65 frente a 33,90 fps), no 1,23.
+- Faltaba el veredicto del criterio de los 2 s: con medium la tanda tarda 2,96 s y no cumple; con veryfast tarda 1,27 s y sí cumple.
+- Se matizó la dirección del error: un equipo de escritorio es más potente que un SoC, así que un resultado negativo es una cota inferior de la dificultad; un resultado positivo no se traslada sin repetir la medida.
+- Se sustituyó “velocidad de transmisión de los sensores” por “velocidad de generación”, porque los sensores generan y el enlace transmite.
+- Las cifras de tiempo varían ±10 % entre ejecuciones; se reportan medianas de cinco repeticiones y horquillas (factor 1,4–1,7) en lugar de un valor fijo.
+
+Incidencias de entorno
+----------------------
+
+- Smart App Control bloquea la extensión compilada de open3d en Python 3.14 (pybind.cp314-win_amd64.pyd). Se migró a Python 3.11.9.
+- El cambio de versión cambia zlib (1.3.1 en lugar de zlib-ng): el LiDAR pasa de 16,898 a 16,633 Mbps, el total de 34,07 a 33,80 Mbps y el alcance del perfil equilibrado de 3,36 a 3,37 km.
+- Se eliminaron las rutas absolutas personales de las salidas de los notebooks; las rutas locales viven en config/project.yaml, que está en .gitignore.
+
+Estado actual
+-------------
+
+- Notebooks 01, 02, 03a, 03b y 03c ejecutados con 0 errores en Python 3.11.9.
+- Resultados ligeros en results/; dataset y datos pesados en D:.
+- El antiguo 03_presupuesto_enlace.ipynb y sus CSV/PNG combinados se eliminaron.
+- Pendiente: revisión final de la memoria y de la presentación.
+
+Este registro se mantiene a mano; la IA solo ayuda a ordenar el borrador y a comprobar que las cifras coinciden con los resultados guardados.

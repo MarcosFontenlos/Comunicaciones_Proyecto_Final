@@ -5,11 +5,14 @@ pyyaml
 
 # Notebooks: ejecucion, tablas, figuras y kernel de Jupyter.
 jupyterlab
+nbconvert
 ipykernel
 pandas
+scipy
 matplotlib
 
 # Fase 2: compresion de video y LiDAR.
 opencv-python
 open3d
 tqdm
+
