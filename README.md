@@ -17,6 +17,8 @@ El trabajo se organiza en tres bloques: inventario de tasas, compresión y presu
 | Perfiles conservador / agresivo | 61,35 Mbps (3,54×) / 18,79 Mbps (11,56×) |
 | Tiempo real | `medium` 49,9 fps < 71,3; `veryfast` 113,1 fps (factor 1,59) |
 | Enlace terrestre | Equilibrado **3,37 km** LOS; **0,25 km** NLOS; línea base 0,11 km |
+| Saturación 5G | 1 sector de 40 MHz: **1 / 2 / 4 coches** a 1 km (conservador / equilibrado / agresivo); línea base, 0 |
+| Red real | Celda de 1 km con 20 coches a 50 m: **3× / 5,5× / 10× / 35×** de sobresuscripción (agresivo → línea base); con 5 Mbps de tasa residual, 18 coches |
 | Enlace aéreo | Live 1 cámara **9,25 km**; 3 cámaras 2,81 km; 4K H.265 2,36 km |
 | Enlace marítimo | AIS/DSC/Inmarsat-C **≈73 bps**; AIS 45/64 km limitado por horizonte |
 
@@ -31,8 +33,9 @@ Las tasas son medias, no P95. La compresión se mide en diferido y en un equipo 
 | `03_presupuesto_enlace_terrestre.ipynb` | ¿A qué distancia cabe el coche en 5G? | `link_budget_terrestre.csv`, `link_budget_terrestre.png` |
 | `03_presupuesto_enlace_aereo.ipynb` | ¿A qué distancia cabe el dron? | `link_budget_aereo.csv`, `link_budget_aereo.png` |
 | `03_presupuesto_enlace_marino.ipynb` | ¿Qué necesita comunicar un buque de carga? | `link_budget_marino.png`, `marino_*.csv` |
+| `04_saturacion_red_5g.ipynb` | ¿Cuántos coches saturan el uplink 5G? | `saturacion_5g_*.csv`, `saturacion_5g_*.png` |
 
-El orden recomendado es 01 → 02 → 03a; 03b y 03c pueden ejecutarse por separado. Los notebooks 03 son autocontenidos: no importan de `src/` y declaran sus parámetros en línea.
+El orden recomendado es 01 → 02 → 03a → 04; 03b y 03c pueden ejecutarse por separado. Los notebooks 03 y 04 son autocontenidos: no importan de `src/` y declaran sus parámetros en línea.
 
 ## Estructura del repositorio
 
@@ -88,6 +91,7 @@ python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.kern
 - `v1.0-mini` es una muestra de 10 escenas; las tasas son una referencia, no una media de toda la flota.
 - La compresión se evalúa como transmisión a un servidor, pero el dataset es un proxy offline: no se mide la latencia de extremo a extremo.
 - El presupuesto de enlace usa modelos de planificación (3GPP UMa, FSPL, two-ray sobre mar, Shannon con eficiencia), no una campaña de medidas.
+- La saturación 5G se calcula por sector y portador, con reparto ortogonal y densidad espectral constante; no modela *handover*, interferencia intercelular, control de admisión ni red de transporte. La longitud de celda (0,5–3 km) es un rango de sensibilidad, no una ISD calculada; el ciclo de trabajo y la tasa residual del procesado en el borde son escenarios de planificación, no medidas.
 - Los parámetros de 5G (40 MHz de uplink), el bitrate de live view del dron y las tasas de VSAT/Starlink son supuestos o valores declarados por el operador.
 - El uso de IA y las herramientas empleadas se documentan en `Bitacora_IA.txt`.
 
