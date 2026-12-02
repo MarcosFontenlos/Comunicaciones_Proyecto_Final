@@ -49,6 +49,7 @@ Fase 3. Presupuesto de enlace
 - División del antiguo notebook 03 en tres notebooks autocontenidos: terrestre, aéreo y marítimo.
 - Terrestre: 5G n78 (3,5 GHz, 40 MHz de uplink) con 3GPP UMa LOS y NLOS. El perfil equilibrado alcanza 3,37 km en LOS y 0,25 km en NLOS; la línea base solo llega a 0,11 km.
 - Aéreo: DJI Matrice 4E con O4 Enterprise en configuración CE. El live view de una cámara alcanza 9,25 km; tres cámaras, 2,81 km; el 4K H.265, 2,36 km; el 4K H.264, 1,01 km; tres cámaras 4K no caben.
+- Aéreo (comparación 5G): con el uplink n78 de 03a, el 5G supera al O4 en 3 cámaras 1080p (3,25 frente a 2,81 km), 4K H.265 (3,09 frente a 2,36 km), 4K H.264 (2,20 frente a 1,01 km) y 4K de 3 cámaras (0,68 frente a 0 km); el O4 sigue siendo mejor para una cámara 1080p (9,25 frente a 4,92 km). A 5 km, el O4 entrega 23,8 Mbps y el 5G 11,9 Mbps.
 - Marítimo: se modela un buque de carga, no un USV. El tráfico crítico son los mensajes AIS, DSC e Inmarsat-C/LRIT, no vídeo.
 - Inventario marítimo: AIS Clase A a 9,6 kbps con 17–73 bps de tasa media; DSC Ch70 a 1,2 kbps con menos de 0,1 bps; Inmarsat-C/LRIT a 600 bps con 0,03 bps. El total de seguridad y telemetría es de 72,86 bps.
 - Propagación sobre el mar: two-ray con reflexión especular, envolvente de 40·log10(d) tras el punto de ruptura, horizonte radioeléctrico con k = 4/3 y advertencia de ducting.

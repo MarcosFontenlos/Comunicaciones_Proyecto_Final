@@ -3,7 +3,7 @@
 Este repositorio estudia el coste en ancho de banda de los sensores de un vehículo autónomo, las opciones para comprimirlo y el presupuesto de enlace necesario para transmitirlo. Se cubren tres plataformas:
 
 - **Coche:** nuScenes `v1.0-mini` (6 cámaras, 1 LiDAR y 5 radares) sobre 5G.
-- **Dron:** DJI Matrice 4E con enlace O4 Enterprise.
+- **Dron:** DJI Matrice 4E con enlace O4 Enterprise y comparación con un uplink 5G.
 - **Buque de carga:** mensajes AIS, DSC, Inmarsat-C/LRIT y banda ancha costera/satélite.
 
 El trabajo se organiza en tres bloques: inventario de tasas, compresión y presupuesto de enlace.
@@ -19,7 +19,8 @@ El trabajo se organiza en tres bloques: inventario de tasas, compresión y presu
 | Enlace terrestre | Equilibrado **3,37 km** LOS; **0,25 km** NLOS; línea base 0,11 km |
 | Saturación 5G | 1 sector de 40 MHz: **1 / 2 / 4 coches** a 1 km (conservador / equilibrado / agresivo); línea base, 0 |
 | Red real | Celda de 1 km con 20 coches a 50 m: **3× / 5,5× / 10× / 35×** de sobresuscripción (agresivo → línea base); con 5 Mbps de tasa residual, 18 coches |
-| Enlace aéreo | Live 1 cámara **9,25 km**; 3 cámaras 2,81 km; 4K H.265 2,36 km |
+| Enlace aéreo (DJI) | Live 1 cámara **9,25 km**; 3 cámaras 2,81 km; 4K H.265 2,36 km; 4K 3 cám. no cabe |
+| Enlace aéreo (5G) | Live 1 cámara 4,92 km; 3 cámaras **3,25 km**; 4K H.265 **3,09 km**; 4K 3 cám. 0,68 km |
 | Enlace marítimo | AIS/DSC/Inmarsat-C **≈73 bps**; AIS 45/64 km limitado por horizonte |
 
 Las tasas son medias, no P95. La compresión se mide en diferido y en un equipo de escritorio, no en un SoC embebido. Cada notebook detalla sus supuestos y precauciones.
@@ -31,7 +32,7 @@ Las tasas son medias, no P95. La compresión se mide en diferido y en un equipo 
 | `01_inventario.ipynb` | ¿Cuánto ocupa cada sensor? | `inventory_sample_data.csv`, `inventory_summary.png` |
 | `02_compresion.ipynb` | ¿Cómo comprimir, cuánto baja y cabe en tiempo real? | `compression_*.csv`, `compression_*.png` |
 | `03_presupuesto_enlace_terrestre.ipynb` | ¿A qué distancia cabe el coche en 5G? | `link_budget_terrestre.csv`, `link_budget_terrestre.png` |
-| `03_presupuesto_enlace_aereo.ipynb` | ¿A qué distancia cabe el dron? | `link_budget_aereo.csv`, `link_budget_aereo.png` |
+| `03_presupuesto_enlace_aereo.ipynb` | ¿A qué distancia cabe el dron, por DJI o por 5G? | `link_budget_aereo*.csv`, `link_budget_aereo*.png` |
 | `03_presupuesto_enlace_marino.ipynb` | ¿Qué necesita comunicar un buque de carga? | `link_budget_marino.png`, `marino_*.csv` |
 | `04_saturacion_red_5g.ipynb` | ¿Cuántos coches saturan el uplink 5G? | `saturacion_5g_*.csv`, `saturacion_5g_*.png` |
 
@@ -92,6 +93,7 @@ python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.kern
 - La compresión se evalúa como transmisión a un servidor, pero el dataset es un proxy offline: no se mide la latencia de extremo a extremo.
 - El presupuesto de enlace usa modelos de planificación (3GPP UMa, FSPL, two-ray sobre mar, Shannon con eficiencia), no una campaña de medidas.
 - La saturación 5G se calcula por sector y portador, con reparto ortogonal y densidad espectral constante; no modela *handover*, interferencia intercelular, control de admisión ni red de transporte. La longitud de celda (0,5–3 km) es un rango de sensibilidad, no una ISD calculada; el ciclo de trabajo y la tasa residual del procesado en el borde son escenarios de planificación, no medidas.
+- La comparación 5G del dron usa el modelo UMa terrestre como cota conservadora; no modela UMa-AV, compartición de celda ni restricciones de UE aéreo.
 - Los parámetros de 5G (40 MHz de uplink), el bitrate de live view del dron y las tasas de VSAT/Starlink son supuestos o valores declarados por el operador.
 - El uso de IA y las herramientas empleadas se documentan en `Bitacora_IA.txt`.
 
