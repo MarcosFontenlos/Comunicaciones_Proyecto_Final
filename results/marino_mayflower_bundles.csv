@@ -1,0 +1,7 @@
+bundle,rate_Mbps
+Vídeo mínimo (2 Mbps/cám. + LiDAR 5 Mbps),17.100073000000002
+Vídeo medio (4 Mbps/cám. + LiDAR 10 Mbps),34.100073
+Vídeo máximo (8 Mbps/cám. + LiDAR 20 Mbps),68.100073
+Una cámara 2 Mbps + pistas + AIS,2.100073
+Una cámara 256 kbps + AIS,0.256073
+Procesado (pistas + AIS),0.10007300000000001

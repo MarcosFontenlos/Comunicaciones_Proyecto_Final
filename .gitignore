@@ -28,3 +28,17 @@ work/
 # Sistema
 .DS_Store
 Thumbs.db
+
+# LaTeX: auxiliares de compilación local de la memoria.
+# No se ignoran el .tex, el .bib ni el PDF final.
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+*.xdv

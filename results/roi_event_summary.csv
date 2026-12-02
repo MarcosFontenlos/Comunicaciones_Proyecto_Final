@@ -1,0 +1,7 @@
+scenario,total_Mbps,note,reduction_pct
+"Línea base (6 cámaras, JPEG)",217.179876,inventario,0.0
+Frontales + H.264,26.166274199832035,vídeo 8.11 Mbps,87.95179614163145
+Frontales + ROI,21.804203585206228,ROI 46%,89.9603020377421
+Frontales + evento,14.63756923059911,evento 56%,93.26016318814037
+Frontales + ROI + evento,12.197401015486653,56% de samples,94.38373331814286
+Frontales + ROI + evento estricto,3.022364853394923,evento 14%,98.60835869830089

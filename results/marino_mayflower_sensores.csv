@@ -1,0 +1,5 @@
+sensor,unidades,tasa_min_Mbps,tasa_max_Mbps,fuente
+Cámaras AI,6,2.0,8.0,6 cámaras documentadas; bitrate no publicado
+LiDAR,1,5.0,20.0,presente; modelo no público; rango de referencia
+Radar RS24 (pistas),1,0.1,0.1,Wärtsilä RS24; procesado a bordo
+AIS / GNSS / meteo,1,7.3e-05,7.3e-05,AIS + NMEA

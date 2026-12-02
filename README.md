@@ -4,9 +4,9 @@ Este repositorio estudia el coste en ancho de banda de los sensores de un vehíc
 
 - **Coche:** nuScenes `v1.0-mini` (6 cámaras, 1 LiDAR y 5 radares) sobre 5G.
 - **Dron:** DJI Matrice 4E con enlace O4 Enterprise y comparación con un uplink 5G.
-- **Buque de carga:** mensajes AIS, DSC, Inmarsat-C/LRIT y banda ancha costera/satélite.
+- **Buque:** tráfico de seguridad (AIS, DSC, Inmarsat-C/LRIT) y caso autónomo del Mayflower MAS400 con su enlace Iridium Certus 700.
 
-El trabajo se organiza en tres bloques: inventario de tasas, compresión y presupuesto de enlace.
+El trabajo se organiza en tres bloques: inventario de tasas, compresión y reducción (ROI/eventos), y presupuesto de enlace.
 
 ## Resultados principales
 
@@ -15,6 +15,7 @@ El trabajo se organiza en tres bloques: inventario de tasas, compresión y presu
 | Línea base | **217,18 Mbps** (101,8 vídeo, 111,2 LiDAR, 4,16 radar) |
 | Perfil equilibrado | **33,80 Mbps** (factor **6,43**; −84,4 %) |
 | Perfiles conservador / agresivo | 61,35 Mbps (3,54×) / 18,79 Mbps (11,56×) |
+| ROI + evento | **12,20 Mbps** (−94,4 %); 3,02 Mbps con umbral estricto (−98,6 %) |
 | Tiempo real | `medium` 49,9 fps < 71,3; `veryfast` 113,1 fps (factor 1,59) |
 | Enlace terrestre | Equilibrado **3,37 km** LOS; **0,25 km** NLOS; línea base 0,11 km |
 | Saturación 5G | 1 sector de 40 MHz: **1 / 2 / 4 coches** a 1 km (conservador / equilibrado / agresivo); línea base, 0 |
@@ -22,6 +23,7 @@ El trabajo se organiza en tres bloques: inventario de tasas, compresión y presu
 | Enlace aéreo (DJI) | Live 1 cámara **9,25 km**; 3 cámaras 2,81 km; 4K H.265 2,36 km; 4K 3 cám. no cabe |
 | Enlace aéreo (5G) | Live 1 cámara 4,92 km; 3 cámaras **3,25 km**; 4K H.265 **3,09 km**; 4K 3 cám. 0,68 km |
 | Enlace marítimo | AIS/DSC/Inmarsat-C **≈73 bps**; AIS 45/64 km limitado por horizonte |
+| Buque autónomo (Mayflower) | 6 cámaras, radar RS24, LiDAR y AIS; Iridium Certus 700 **352 kbps** de subida; bundle mínimo **17,1 Mbps** (49×); solo el procesado (0,1 Mbps) y una cámara a 256 kbps caben |
 
 Las tasas son medias, no P95. La compresión se mide en diferido y en un equipo de escritorio, no en un SoC embebido. Cada notebook detalla sus supuestos y precauciones.
 
@@ -33,10 +35,19 @@ Las tasas son medias, no P95. La compresión se mide en diferido y en un equipo 
 | `02_compresion.ipynb` | ¿Cómo comprimir, cuánto baja y cabe en tiempo real? | `compression_*.csv`, `compression_*.png` |
 | `03_presupuesto_enlace_terrestre.ipynb` | ¿A qué distancia cabe el coche en 5G? | `link_budget_terrestre.csv`, `link_budget_terrestre.png` |
 | `03_presupuesto_enlace_aereo.ipynb` | ¿A qué distancia cabe el dron, por DJI o por 5G? | `link_budget_aereo*.csv`, `link_budget_aereo*.png` |
-| `03_presupuesto_enlace_marino.ipynb` | ¿Qué necesita comunicar un buque de carga? | `link_budget_marino.png`, `marino_*.csv` |
+| `03_presupuesto_enlace_marino.ipynb` | ¿Qué tráfico de seguridad necesita un buque y qué puede subir el Mayflower? | `link_budget_marino*.png`, `marino_*.csv` |
 | `04_saturacion_red_5g.ipynb` | ¿Cuántos coches saturan el uplink 5G? | `saturacion_5g_*.csv`, `saturacion_5g_*.png` |
+| `05_reduccion_roi_evento.ipynb` | ¿Cuánto baja la tasa si se envían solo las cámaras frontales, el ROI o los eventos? | `roi_event_*.csv`, `roi_event_*.png` |
 
-El orden recomendado es 01 → 02 → 03a → 04; 03b y 03c pueden ejecutarse por separado. Los notebooks 03 y 04 son autocontenidos: no importan de `src/` y declaran sus parámetros en línea.
+El orden recomendado es 01 → 02 → 05 → 03a → 04; 03b y 03c pueden ejecutarse por separado. Los notebooks 03, 04 y 05 son autocontenidos: no importan de `src/` y declaran sus parámetros en línea.
+
+## Qué se envía en tiempo real y qué se guarda a bordo
+
+| Dominio | Tiempo real (enlace) | A bordo / diferido |
+|---|---|---|
+| **Coche (5G)** | Bundle comprimido: vídeo H.264 CRF 28, LiDAR 5 cm + zlib y radar zlib; telemetría. 33,8 Mbps (equilibrado) o 12,2 Mbps con ROI/evento. | JPEG original, LiDAR y radar crudos, vídeo full-res y logs; descarga en parada o por WiFi. |
+| **Dron (O4/5G)** | Control y telemetría + *live view* 1080p por O4; 4K por 5G solo a corta distancia. | 4K H.264/H.265 full-res, fotos RAW y LiDAR; descarga al aterrizar. |
+| **Buque (satélite)** | AIS/DSC/Inmarsat-C/LRIT, alarmas, telemetría y detecciones procesadas; enlace Iridium Certus 700 de 352 kbps en el Mayflower. | Cámaras, radar y LiDAR crudos, vídeo full-res y caja negra; descarga en puerto. |
 
 ## Estructura del repositorio
 
@@ -91,10 +102,12 @@ python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.kern
 
 - `v1.0-mini` es una muestra de 10 escenas; las tasas son una referencia, no una media de toda la flota.
 - La compresión se evalúa como transmisión a un servidor, pero el dataset es un proxy offline: no se mide la latencia de extremo a extremo.
-- El presupuesto de enlace usa modelos de planificación (3GPP UMa, FSPL, two-ray sobre mar, Shannon con eficiencia), no una campaña de medidas.
+- El presupuesto de enlace usa modelos de planificación (3GPP UMa, FSPL, two-ray sobre mar, Shannon con eficiencia), no una campaña de medidas. El 5G se contrasta con 3GPP, no con medidas publicadas; queda pendiente una comparación con campañas de campo.
 - La saturación 5G se calcula por sector y portador, con reparto ortogonal y densidad espectral constante; no modela *handover*, interferencia intercelular, control de admisión ni red de transporte. La longitud de celda (0,5–3 km) es un rango de sensibilidad, no una ISD calculada; el ciclo de trabajo y la tasa residual del procesado en el borde son escenarios de planificación, no medidas.
 - La comparación 5G del dron usa el modelo UMa terrestre como cota conservadora; no modela UMa-AV, compartición de celda ni restricciones de UE aéreo.
-- Los parámetros de 5G (40 MHz de uplink), el bitrate de live view del dron y las tasas de VSAT/Starlink son supuestos o valores declarados por el operador.
+- El filtrado por ROI/evento se mide sobre `v1.0-mini` y usa las anotaciones como verdad de referencia; no es un detector en línea y la fracción de evento depende del escenario.
+- El caso autónomo se basa en el Mayflower MAS400: 6 cámaras y radar RS24 documentados, pero IBM no publica el bitrate de las cámaras ni el modelo de LiDAR; se usan escenarios de hoja de características. El enlace Iridium Certus 700 (352 kbps de subida) es el dato documentado; los enlaces VSAT/Starlink son escenarios de mejora.
+- Los parámetros de 5G (40 MHz de uplink), el bitrate de live view del dron y los parámetros de VSAT/Starlink son supuestos o valores declarados por el operador; el presupuesto del buque autónomo es una cota de planificación.
 - El uso de IA y las herramientas empleadas se documentan en `Bitacora_IA.txt`.
 
 Nota: los commits de la memoria y de la presentación no estarán presentes hasta la versión final pues se usa Overleaf y PowerPoint de forma paralela.

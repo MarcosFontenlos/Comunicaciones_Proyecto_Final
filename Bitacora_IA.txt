@@ -71,6 +71,42 @@ Fase 4. Saturación de la red 5G
 - Conclusión: el envío continuo del bundle completo no es viable a densidad de autopista; hacen falta ciclo de trabajo, procesado en el borde, más espectro o densificación.
 - La IA ayudó a estructurar el notebook y a revisar el reparto multiusuario y los escenarios de tráfico; las cifras se comprobaron contra los CSV saturacion_5g_*.csv.
 
+Fase 5. ROI/evento, buque autónomo y revisión
+---------------------------------------------
+
+- Estrategia obligatoria de reducción: notebook 05. Filtrado por cámaras frontales, ROI y evento sobre nuScenes.
+- Evento: peatón/ciclista a menos de 10 m o vehículo a menos de 5 m. En v1.0-mini (urbano denso) selecciona el 55,9 % de los samples; con 7 m/3,5 m baja al 13,9 %.
+- ROI: recorte del 60 % central y 70 % inferior; H.264 CRF 28 reduce la tasa al 46,2 % de la imagen completa, con PSNR 39,7 dB y SSIM 0,959 dentro del recorte.
+- Presupuesto combinado: frontales + H.264 26,2 Mbps; +ROI 21,8 Mbps; +evento 14,6 Mbps; +ROI+evento 12,2 Mbps (−94,4 %); umbral estricto 3,0 Mbps (−98,6 %). A 1 km, el sector 5G pasaría de 4 a 7 coches con 12,2 Mbps.
+- Buque autónomo (Mayflower MAS400): 6 cámaras de IA, radar Wärtsilä RS24, LiDAR y AIS; enlace Iridium Certus 700 (Thales VesseLINK 700) de 352 kbps de subida. El bundle mínimo (2 Mbps/cámara + LiDAR 5 Mbps + pistas) es 17,1 Mbps, 49× el enlace; el máximo, 68,1 Mbps, 193×. Solo el procesado (0,1 Mbps) y una cámara a 256 kbps caben.
+- Upgrade: GEO VSAT Ku (5 MHz, 4,85 Mbps de enlace, 2 Mbps declarados) y LEO Starlink (20 MHz, 104 Mbps de enlace, 15 Mbps declarados). El bundle mínimo de 17,1 Mbps no cabe en el Starlink declarado; el enlace LEO de 104 Mbps sí podría con el completo, pero no es la tasa contratada.
+- Corrección de dominio: el inventario genérico de 6 cámaras a 8 Mbps se sustituyó por el Mayflower documentado (IBM/ProMare, Wärtsilä, Thales/Iridium). El bitrate de las cámaras y el modelo de LiDAR no son públicos; se usan escenarios 2/4/8 Mbps y 5–20 Mbps, marcados como tales.
+- Tabla de tiempo real/almacenamiento añadida al README para los tres dominios.
+- La IA ayudó a implementar el notebook 05, el caso Mayflower y la tabla; las cifras se comprobaron contra los CSV roi_event_*.csv y marino_*.csv.
+
+Prompts y errores de la IA
+--------------------------
+
+Prompts representativos:
+
+- «Crea un notebook 04 para calcular con cuántos coches se satura el uplink 5G, reutilizando el enlace de 03a.»
+- «Añade ciclo de trabajo y procesado en el borde, y una comparación con una celda real.»
+- «Extiende el 03b con un uplink 5G y compara los alcances por perfil.»
+- «Implementa el filtrado por ROI y por evento sobre nuScenes y mide la tasa resultante.»
+- «Rehaz el dominio marítimo como buque autónomo con enlace satelital GEO y LEO.»
+- «No inventes cámaras ni sensores: busca un modelo de buque autónomo documentado y calcula con sus hojas de características.»
+- «Corrige la tabla de LaTeX para que quepa en el ancho de twocolumn.»
+
+Errores y detección:
+
+- `float()` sobre un array en `sector_capacity_mbps` (error de la IA): TypeError al ejecutar el notebook 04; se detectó en la traza y se corrigió devolviendo el array.
+- Celdas duplicadas al insertar la comparación 5G en 04 (error de la IA): la condición coincidía con la celda de guardado; se detectó contando celdas y viendo encabezados repetidos, y se corrigió insertando solo tras `fig.savefig`.
+- Tabla de LaTeX desbordada en twocolumn (error de formato): se detectó al revisar el PDF; se corrigió con `tabularx` y `\columnwidth`.
+- 12 km del fabricante frente a 9,25 km del modelo (no era un error de cálculo): se detectó al comparar la tasa del modelo a 12 km (8,8 Mbps) con los 12,5 Mbps exigidos; se aclaró que el dato del fabricante es alcance máximo, no bitrate garantizado.
+- «Más separados es mejor» (interpretación): se detectó al revisar la tabla de saturación; se separó el efecto por coche (mejor) del total (menos coches) y se añadió el apartado 5.1.
+- Codificación de acentos al editar la bitácora desde PowerShell (error de herramienta): se detectó por los caracteres `?` en el diff; se corrigió usando el editor UTF-8.
+- Inventario genérico del buque (error conceptual de la IA): se detectó al revisar el dominio con el usuario; no había un modelo documentado. Se sustituyó por el Mayflower MAS400 y se citaron IBM/ProMare, Wärtsilä y Thales/Iridium.
+
 Correcciones y aprendizajes
 ---------------------------
 
@@ -91,9 +127,10 @@ Incidencias de entorno
 Estado actual
 -------------
 
-- Notebooks 01, 02, 03a, 03b, 03c y 04 ejecutados con 0 errores en Python 3.11.9.
+- Notebooks 01, 02, 03a, 03b, 03c, 04 y 05 ejecutados con 0 errores en Python 3.11.9.
 - Resultados ligeros en results/; dataset y datos pesados en D:.
 - El antiguo 03_presupuesto_enlace.ipynb y sus CSV/PNG combinados se eliminaron.
+- Feedback del 27/11 atendido: ROI/evento medido (05), buque autónomo con satélite (03c), tabla de tiempo real/almacenamiento (README) y prompts/errores en esta bitácora.
 - Pendiente: revisión final de la memoria y de la presentación.
 
 Este registro se mantiene a mano; la IA solo ayuda a ordenar el borrador y a comprobar que las cifras coinciden con los resultados guardados.
