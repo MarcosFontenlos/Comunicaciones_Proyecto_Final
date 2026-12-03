@@ -17,8 +17,8 @@ El trabajo se organiza en tres bloques: inventario de tasas, compresión y reduc
 | Perfiles conservador / agresivo | 61,35 Mbps (3,54×) / 18,79 Mbps (11,56×) |
 | ROI + evento | **12,20 Mbps** (−94,4 %); 3,02 Mbps con umbral estricto (−98,6 %) |
 | Tiempo real | `medium` 49,9 fps < 71,3; `veryfast` 113,1 fps (factor 1,59) |
-| Enlace terrestre | Equilibrado **3,37 km** LOS; **0,25 km** NLOS; línea base 0,11 km |
-| Saturación 5G | 1 sector de 40 MHz: **1 / 2 / 4 coches** a 1 km (conservador / equilibrado / agresivo); línea base, 0 |
+| Enlace terrestre | Equilibrado **3,37 km** LOS; **0,25 km** NLOS; línea base 0,11 km; ROI+evento 4,96 km LOS |
+| Saturación 5G | 1 sector de 40 MHz: **1 / 2 / 4 coches** a 1 km (conservador / equilibrado / agresivo); línea base, 0; **7** con ROI+evento (12,2 Mbps) |
 | Red real | Celda de 1 km con 20 coches a 50 m: **3× / 5,5× / 10× / 35×** de sobresuscripción (agresivo → línea base); con 5 Mbps de tasa residual, 18 coches |
 | Enlace aéreo (DJI) | Live 1 cámara **9,25 km**; 3 cámaras 2,81 km; 4K H.265 2,36 km; 4K 3 cám. no cabe |
 | Enlace aéreo (5G) | Live 1 cámara 4,92 km; 3 cámaras **3,25 km**; 4K H.265 **3,09 km**; 4K 3 cám. 0,68 km |
@@ -33,13 +33,13 @@ Las tasas son medias, no P95. La compresión se mide en diferido y en un equipo 
 |---|---|---|
 | `01_inventario.ipynb` | ¿Cuánto ocupa cada sensor? | `inventory_sample_data.csv`, `inventory_summary.png` |
 | `02_compresion.ipynb` | ¿Cómo comprimir, cuánto baja y cabe en tiempo real? | `compression_*.csv`, `compression_*.png` |
-| `03_presupuesto_enlace_terrestre.ipynb` | ¿A qué distancia cabe el coche en 5G? | `link_budget_terrestre.csv`, `link_budget_terrestre.png` |
-| `03_presupuesto_enlace_aereo.ipynb` | ¿A qué distancia cabe el dron, por DJI o por 5G? | `link_budget_aereo*.csv`, `link_budget_aereo*.png` |
-| `03_presupuesto_enlace_marino.ipynb` | ¿Qué tráfico de seguridad necesita un buque y qué puede subir el Mayflower? | `link_budget_marino*.png`, `marino_*.csv` |
-| `04_saturacion_red_5g.ipynb` | ¿Cuántos coches saturan el uplink 5G? | `saturacion_5g_*.csv`, `saturacion_5g_*.png` |
-| `05_reduccion_roi_evento.ipynb` | ¿Cuánto baja la tasa si se envían solo las cámaras frontales, el ROI o los eventos? | `roi_event_*.csv`, `roi_event_*.png` |
+| `03_reduccion_roi_evento.ipynb` | ¿Cuánto baja la tasa si se envían solo las cámaras frontales, el ROI o los eventos? | `roi_event_*.csv`, `roi_event_*.png` |
+| `04a_presupuesto_enlace_terrestre.ipynb` | ¿A qué distancia cabe el coche en 5G? | `link_budget_terrestre.csv`, `link_budget_terrestre.png` |
+| `04b_presupuesto_enlace_aereo.ipynb` | ¿A qué distancia cabe el dron, por DJI o por 5G? | `link_budget_aereo*.csv`, `link_budget_aereo*.png` |
+| `04c_presupuesto_enlace_marino.ipynb` | ¿Qué tráfico de seguridad necesita un buque y qué puede subir el Mayflower? | `link_budget_marino*.png`, `marino_*.csv` |
+| `05_saturacion_red_5g.ipynb` | ¿Cuántos coches saturan el uplink 5G? | `saturacion_5g_*.csv`, `saturacion_5g_*.png` |
 
-El orden recomendado es 01 → 02 → 05 → 03a → 04; 03b y 03c pueden ejecutarse por separado. Los notebooks 03, 04 y 05 son autocontenidos: no importan de `src/` y declaran sus parámetros en línea.
+El orden recomendado es 01 → 02 → 03 → 04a → 05; 04b y 04c son presupuestos de enlace independientes. Los notebooks 03, 04 y 05 son autocontenidos: no importan de `src/` y declaran sus parámetros en línea.
 
 ## Qué se envía en tiempo real y qué se guarda a bordo
 

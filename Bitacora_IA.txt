@@ -43,26 +43,28 @@ Fase 2. Compresión
 - Tiempo real: con el preset medium, 49,87 fps frente a los 71,3 requeridos (factor 0,70); con veryfast, 113,10 fps (factor 1,59), +0,4 % de tasa y −0,4 dB de PSNR.
 - Decisión: cambiar el preset, no recortar sensores. La reducción de cadencia o de cámaras queda como modo degradado para cuando la restricción venga del enlace.
 
-Fase 3. Presupuesto de enlace
+Fase 3. Presupuesto de enlace (notebooks 04a/04b/04c)
 -----------------------------
 
-- División del antiguo notebook 03 en tres notebooks autocontenidos: terrestre, aéreo y marítimo.
+- División del antiguo notebook 03 en tres notebooks autocontenidos: 04a terrestre, 04b aéreo y 04c marítimo.
 - Terrestre: 5G n78 (3,5 GHz, 40 MHz de uplink) con 3GPP UMa LOS y NLOS. El perfil equilibrado alcanza 3,37 km en LOS y 0,25 km en NLOS; la línea base solo llega a 0,11 km.
 - Aéreo: DJI Matrice 4E con O4 Enterprise en configuración CE. El live view de una cámara alcanza 9,25 km; tres cámaras, 2,81 km; el 4K H.265, 2,36 km; el 4K H.264, 1,01 km; tres cámaras 4K no caben.
-- Aéreo (comparación 5G): con el uplink n78 de 03a, el 5G supera al O4 en 3 cámaras 1080p (3,25 frente a 2,81 km), 4K H.265 (3,09 frente a 2,36 km), 4K H.264 (2,20 frente a 1,01 km) y 4K de 3 cámaras (0,68 frente a 0 km); el O4 sigue siendo mejor para una cámara 1080p (9,25 frente a 4,92 km). A 5 km, el O4 entrega 23,8 Mbps y el 5G 11,9 Mbps.
+- Aéreo (comparación 5G): con el uplink n78 de 04a, el 5G supera al O4 en 3 cámaras 1080p (3,25 frente a 2,81 km), 4K H.265 (3,09 frente a 2,36 km), 4K H.264 (2,20 frente a 1,01 km) y 4K de 3 cámaras (0,68 frente a 0 km); el O4 sigue siendo mejor para una cámara 1080p (9,25 frente a 4,92 km). A 5 km, el O4 entrega 23,8 Mbps y el 5G 11,9 Mbps.
 - Marítimo: se modela un buque de carga, no un USV. El tráfico crítico son los mensajes AIS, DSC e Inmarsat-C/LRIT, no vídeo.
 - Inventario marítimo: AIS Clase A a 9,6 kbps con 17–73 bps de tasa media; DSC Ch70 a 1,2 kbps con menos de 0,1 bps; Inmarsat-C/LRIT a 600 bps con 0,03 bps. El total de seguridad y telemetría es de 72,86 bps.
 - Propagación sobre el mar: two-ray con reflexión especular, envolvente de 40·log10(d) tras el punto de ruptura, horizonte radioeléctrico con k = 4/3 y advertencia de ducting.
 - Resultados marítimos: el AIS está limitado por el horizonte (45 km buque–buque y 64 km buque–costa), con 25–29 dB de margen; Inmarsat-C cierra con 2,1 dB; LTE 800 cubre 41 km con 8,6 Mbps; 5G 3,5 GHz cubre 14 km con 16,7 Mbps.
 - Conclusión: en el buque el cuello de botella es la cobertura y la latencia, no la tasa.
 
-Fase 4. Saturación de la red 5G
+Fase 4. Saturación de la red 5G (notebook 05)
 -------------------------------
 
-- Notebook 04: coches simultáneos por sector. Reutiliza el enlace 5G de 03a (n78, 40 MHz de uplink, UMa LOS) y la demanda de 01 y 02.
+- Notebook 05: coches simultáneos por sector. Reutiliza el enlace 5G de 04a (n78, 40 MHz de uplink, UMa LOS) y la demanda de 01 y 02.
 - Modelo: reparto ortogonal del ancho de banda, con la eficiencia espectral de un enlace que ocupa los 40 MHz y un 90 % de eficiencia de sector. La capacidad agregada no es N veces la de un enlace: los coches comparten la misma banda.
 - Resultado a 1 km: 0 coches en la línea base, 1 en el conservador, 2 en el equilibrado y 4 en el agresivo. A 250 m sube a 0 / 2 / 4 / 8; a 3 km baja a 0 / 0 / 1 / 2.
+- Segunda compresión (ROI+evento, 12,2 Mbps): 7 coches a 1 km, 12 a 250 m, 4 a 2 km y 3 a 3 km.
 - Carretera: con 50 m de separación, el sector se satura con 1 / 3 / 5 / 8 coches (0,05 / 0,15 / 0,25 / 0,40 km de vía). Con 25 m, 1 / 3 / 6 / 10.
+- Con ROI+evento y 50 m, 12 coches en 0,6 km de vía.
 - Sensibilidad: de 40 a 100 MHz de uplink, 0 / 3 / 6 / 12 coches a 1 km; con 4 capas MU-MIMO, 1 / 5 / 10 / 19. En NLOS a 1 km la capacidad cae a 0,29 Mbps y no cabe ningún coche.
 - Separación: más separación mejora el servicio de cada coche pero reduce el número que cabe: 6 / 5 / 4 / 3 coches con el perfil equilibrado a 25 / 50 / 100 / 200 m, porque el coche más lejano consume más MHz.
 - Celda real: con 1 km y 20 coches a 50 m, la demanda es 35× / 10× / 5,5× / 3× la capacidad útil (línea base / conservador / equilibrado / agresivo).
@@ -71,10 +73,10 @@ Fase 4. Saturación de la red 5G
 - Conclusión: el envío continuo del bundle completo no es viable a densidad de autopista; hacen falta ciclo de trabajo, procesado en el borde, más espectro o densificación.
 - La IA ayudó a estructurar el notebook y a revisar el reparto multiusuario y los escenarios de tráfico; las cifras se comprobaron contra los CSV saturacion_5g_*.csv.
 
-Fase 5. ROI/evento, buque autónomo y revisión
+Fase 5. ROI/evento, buque autónomo y revisión (notebook 03)
 ---------------------------------------------
 
-- Estrategia obligatoria de reducción: notebook 05. Filtrado por cámaras frontales, ROI y evento sobre nuScenes.
+- Estrategia obligatoria de reducción: notebook 03. Filtrado por cámaras frontales, ROI y evento sobre nuScenes.
 - Evento: peatón/ciclista a menos de 10 m o vehículo a menos de 5 m. En v1.0-mini (urbano denso) selecciona el 55,9 % de los samples; con 7 m/3,5 m baja al 13,9 %.
 - ROI: recorte del 60 % central y 70 % inferior; H.264 CRF 28 reduce la tasa al 46,2 % de la imagen completa, con PSNR 39,7 dB y SSIM 0,959 dentro del recorte.
 - Presupuesto combinado: frontales + H.264 26,2 Mbps; +ROI 21,8 Mbps; +evento 14,6 Mbps; +ROI+evento 12,2 Mbps (−94,4 %); umbral estricto 3,0 Mbps (−98,6 %). A 1 km, el sector 5G pasaría de 4 a 7 coches con 12,2 Mbps.
@@ -82,16 +84,16 @@ Fase 5. ROI/evento, buque autónomo y revisión
 - Upgrade: GEO VSAT Ku (5 MHz, 4,85 Mbps de enlace, 2 Mbps declarados) y LEO Starlink (20 MHz, 104 Mbps de enlace, 15 Mbps declarados). El bundle mínimo de 17,1 Mbps no cabe en el Starlink declarado; el enlace LEO de 104 Mbps sí podría con el completo, pero no es la tasa contratada.
 - Corrección de dominio: el inventario genérico de 6 cámaras a 8 Mbps se sustituyó por el Mayflower documentado (IBM/ProMare, Wärtsilä, Thales/Iridium). El bitrate de las cámaras y el modelo de LiDAR no son públicos; se usan escenarios 2/4/8 Mbps y 5–20 Mbps, marcados como tales.
 - Tabla de tiempo real/almacenamiento añadida al README para los tres dominios.
-- La IA ayudó a implementar el notebook 05, el caso Mayflower y la tabla; las cifras se comprobaron contra los CSV roi_event_*.csv y marino_*.csv.
+- La IA ayudó a implementar el notebook 03, el caso Mayflower y la tabla; las cifras se comprobaron contra los CSV roi_event_*.csv y marino_*.csv.
 
 Prompts y errores de la IA
 --------------------------
 
 Prompts representativos:
 
-- «Crea un notebook 04 para calcular con cuántos coches se satura el uplink 5G, reutilizando el enlace de 03a.»
+- «Crea un notebook 05 para calcular con cuántos coches se satura el uplink 5G, reutilizando el enlace de 04a.»
 - «Añade ciclo de trabajo y procesado en el borde, y una comparación con una celda real.»
-- «Extiende el 03b con un uplink 5G y compara los alcances por perfil.»
+- «Extiende el 04b con un uplink 5G y compara los alcances por perfil.»
 - «Implementa el filtrado por ROI y por evento sobre nuScenes y mide la tasa resultante.»
 - «Rehaz el dominio marítimo como buque autónomo con enlace satelital GEO y LEO.»
 - «No inventes cámaras ni sensores: busca un modelo de buque autónomo documentado y calcula con sus hojas de características.»
@@ -99,7 +101,7 @@ Prompts representativos:
 
 Errores y detección:
 
-- `float()` sobre un array en `sector_capacity_mbps` (error de la IA): TypeError al ejecutar el notebook 04; se detectó en la traza y se corrigió devolviendo el array.
+- `float()` sobre un array en `sector_capacity_mbps` (error de la IA): TypeError al ejecutar el notebook 05; se detectó en la traza y se corrigió devolviendo el array.
 - Celdas duplicadas al insertar la comparación 5G en 04 (error de la IA): la condición coincidía con la celda de guardado; se detectó contando celdas y viendo encabezados repetidos, y se corrigió insertando solo tras `fig.savefig`.
 - Tabla de LaTeX desbordada en twocolumn (error de formato): se detectó al revisar el PDF; se corrigió con `tabularx` y `\columnwidth`.
 - 12 km del fabricante frente a 9,25 km del modelo (no era un error de cálculo): se detectó al comparar la tasa del modelo a 12 km (8,8 Mbps) con los 12,5 Mbps exigidos; se aclaró que el dato del fabricante es alcance máximo, no bitrate garantizado.
@@ -127,10 +129,12 @@ Incidencias de entorno
 Estado actual
 -------------
 
-- Notebooks 01, 02, 03a, 03b, 03c, 04 y 05 ejecutados con 0 errores en Python 3.11.9.
+- Notebooks 01, 02, 03, 04a, 04b, 04c y 05 ejecutados con 0 errores en Python 3.11.9.
 - Resultados ligeros en results/; dataset y datos pesados en D:.
 - El antiguo 03_presupuesto_enlace.ipynb y sus CSV/PNG combinados se eliminaron.
-- Feedback del 27/11 atendido: ROI/evento medido (05), buque autónomo con satélite (03c), tabla de tiempo real/almacenamiento (README) y prompts/errores en esta bitácora.
+- Feedback del 27/11 atendido: ROI/evento medido (03), buque autónomo con satélite (04c), tabla de tiempo real/almacenamiento (README) y prompts/errores en esta bitácora.
+- Orden final de notebooks: 01 → 02 → 03 (ROI/evento) → 04a/04b/04c (enlaces) → 05 (saturación).
+- El perfil ROI+evento (12,2 Mbps) se añade a 04a (4,96 km LOS) y 05 (7 coches a 1 km).
 - Pendiente: revisión final de la memoria y de la presentación.
 
 Este registro se mantiene a mano; la IA solo ayuda a ordenar el borrador y a comprobar que las cifras coinciden con los resultados guardados.
