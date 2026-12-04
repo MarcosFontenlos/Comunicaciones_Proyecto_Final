@@ -24,6 +24,7 @@ El trabajo se organiza en tres bloques: inventario de tasas, compresión y reduc
 | Enlace aéreo (5G) | Live 1 cámara 4,92 km; 3 cámaras **3,25 km**; 4K H.265 **3,09 km**; 4K 3 cám. 0,68 km |
 | Enlace marítimo | AIS/DSC/Inmarsat-C **≈73 bps**; AIS 45/64 km limitado por horizonte |
 | Buque autónomo (Mayflower) | 6 cámaras, radar RS24, LiDAR y AIS; Iridium Certus 700 **352 kbps** de subida; bundle mínimo **17,1 Mbps** (49×); solo el procesado (0,1 Mbps) y una cámara a 256 kbps caben |
+| Latencia | Coche borde **123 ms** / 5G 163 ms; dron O4 160 ms / 5G 112 ms; buque Iridium 287 ms / GEO 387 ms / Starlink 107 ms |
 
 Las tasas son medias, no P95. La compresión se mide en diferido y en un equipo de escritorio, no en un SoC embebido. Cada notebook detalla sus supuestos y precauciones.
 
@@ -38,8 +39,9 @@ Las tasas son medias, no P95. La compresión se mide en diferido y en un equipo 
 | `04b_presupuesto_enlace_aereo.ipynb` | ¿A qué distancia cabe el dron, por DJI o por 5G? | `link_budget_aereo*.csv`, `link_budget_aereo*.png` |
 | `04c_presupuesto_enlace_marino.ipynb` | ¿Qué tráfico de seguridad necesita un buque y qué puede subir el Mayflower? | `link_budget_marino*.png`, `marino_*.csv` |
 | `05_saturacion_red_5g.ipynb` | ¿Cuántos coches saturan el uplink 5G? | `saturacion_5g_*.csv`, `saturacion_5g_*.png` |
+| `06_latencia.ipynb` | ¿Cuánto tarda una muestra de extremo a extremo? | `latencia_*.csv`, `latencia.png` |
 
-El orden recomendado es 01 → 02 → 03 → 04a → 05; 04b y 04c son presupuestos de enlace independientes. Los notebooks 03, 04 y 05 son autocontenidos: no importan de `src/` y declaran sus parámetros en línea.
+El orden recomendado es 01 → 02 → 03 → 04a → 05 → 06; 04b y 04c son presupuestos de enlace independientes. Los notebooks 03, 04, 05 y 06 son autocontenidos: no importan de `src/` y declaran sus parámetros en línea.
 
 ## Qué se envía en tiempo real y qué se guarda a bordo
 

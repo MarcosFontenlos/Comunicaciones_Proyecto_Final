@@ -86,6 +86,15 @@ Fase 5. ROI/evento, buque autónomo y revisión (notebook 03)
 - Tabla de tiempo real/almacenamiento añadida al README para los tres dominios.
 - La IA ayudó a implementar el notebook 03, el caso Mayflower y la tabla; las cifras se comprobaron contra los CSV roi_event_*.csv y marino_*.csv.
 
+Fase 6. Latencia de extremo a extremo
+--------------------------------------
+
+- Notebook 06: presupuesto de latencia para coche, dron y buque. Combina el tiempo de compresión medido en 02 (veryfast 8,84 ms/frame; ultrafast 3,72) con latencias declaradas de enlace (5G 20 ms; O4 130; Iridium 200; VSAT GEO 300; Starlink 20) y un borde de 30 ms.
+- Resultados típicos: coche borde 123 ms / nube 5G 163 ms; dron O4 160 ms / 5G 112 ms; buque Iridium 287 ms / VSAT GEO 387 ms / Starlink 107 ms.
+- Throughput: veryfast cumple coche (113 > 71,3) y dron (113 > 90); el buque necesita ultrafast (269 > 180); medium no cumple.
+- Conclusión: latencia y throughput son comprobaciones distintas; el lazo de seguridad del coche debe quedarse a bordo; el satélite es el cuello de botella del buque.
+- La IA ayudó a estructurar el notebook; las cifras se comprobaron contra latencia_resumen.csv.
+
 Prompts y errores de la IA
 --------------------------
 
@@ -129,12 +138,13 @@ Incidencias de entorno
 Estado actual
 -------------
 
-- Notebooks 01, 02, 03, 04a, 04b, 04c y 05 ejecutados con 0 errores en Python 3.11.9.
+- Notebooks 01, 02, 03, 04a, 04b, 04c, 05 y 06 ejecutados con 0 errores en Python 3.11.9.
 - Resultados ligeros en results/; dataset y datos pesados en D:.
 - El antiguo 03_presupuesto_enlace.ipynb y sus CSV/PNG combinados se eliminaron.
 - Feedback del 27/11 atendido: ROI/evento medido (03), buque autónomo con satélite (04c), tabla de tiempo real/almacenamiento (README) y prompts/errores en esta bitácora.
-- Orden final de notebooks: 01 → 02 → 03 (ROI/evento) → 04a/04b/04c (enlaces) → 05 (saturación).
+- Orden final de notebooks: 01 → 02 → 03 (ROI/evento) → 04a/04b/04c (enlaces) → 05 (saturación) → 06 (latencia).
 - El perfil ROI+evento (12,2 Mbps) se añade a 04a (4,96 km LOS) y 05 (7 coches a 1 km).
+- Latencia: coche borde 123 ms / 5G 163 ms; dron O4 160 / 5G 112; buque Iridium 287 / GEO 387 / Starlink 107.
 - Pendiente: revisión final de la memoria y de la presentación.
 
 Este registro se mantiene a mano; la IA solo ayuda a ordenar el borrador y a comprobar que las cifras coinciden con los resultados guardados.

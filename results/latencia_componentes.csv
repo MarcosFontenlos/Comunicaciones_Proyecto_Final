@@ -1,0 +1,36 @@
+escenario,componente,min_ms,tipico_ms,max_ms
+Coche: borde (sin red),captura,84.17508417508417,84.17508417508417,84.17508417508417
+Coche: borde (sin red),compresión,7.073660555559198,8.842075694448997,10.610490833338796
+Coche: borde (sin red),enlace,0.0,0.0,0.0
+Coche: borde (sin red),borde,20.0,30.0,100.0
+Coche: borde (sin red),decodificación,0.0,0.0,0.0
+Coche: nube 5G,captura,84.17508417508417,84.17508417508417,84.17508417508417
+Coche: nube 5G,compresión,7.073660555559198,8.842075694448997,10.610490833338796
+Coche: nube 5G,enlace,10.0,20.0,30.0
+Coche: nube 5G,borde,20.0,30.0,100.0
+Coche: nube 5G,decodificación,10.0,20.0,30.0
+Dron: O4 (live view),captura,0.0,0.0,0.0
+Dron: O4 (live view),compresión,0.0,0.0,0.0
+Dron: O4 (live view),enlace,100.0,130.0,160.0
+Dron: O4 (live view),borde,20.0,30.0,100.0
+Dron: O4 (live view),decodificación,0.0,0.0,0.0
+Dron: 5G,captura,33.333333333333336,33.333333333333336,33.333333333333336
+Dron: 5G,compresión,7.073660555559198,8.842075694448997,10.610490833338796
+Dron: 5G,enlace,10.0,20.0,30.0
+Dron: 5G,borde,20.0,30.0,100.0
+Dron: 5G,decodificación,10.0,20.0,30.0
+Buque: Iridium,captura,33.333333333333336,33.333333333333336,33.333333333333336
+Buque: Iridium,compresión,2.977655555554925,3.722069444443656,4.466483333332387
+Buque: Iridium,enlace,100.0,200.0,300.0
+Buque: Iridium,borde,20.0,30.0,100.0
+Buque: Iridium,decodificación,10.0,20.0,30.0
+Buque: VSAT GEO,captura,33.333333333333336,33.333333333333336,33.333333333333336
+Buque: VSAT GEO,compresión,2.977655555554925,3.722069444443656,4.466483333332387
+Buque: VSAT GEO,enlace,250.0,300.0,350.0
+Buque: VSAT GEO,borde,20.0,30.0,100.0
+Buque: VSAT GEO,decodificación,10.0,20.0,30.0
+Buque: Starlink,captura,33.333333333333336,33.333333333333336,33.333333333333336
+Buque: Starlink,compresión,2.977655555554925,3.722069444443656,4.466483333332387
+Buque: Starlink,enlace,12.0,20.0,30.0
+Buque: Starlink,borde,20.0,30.0,100.0
+Buque: Starlink,decodificación,10.0,20.0,30.0

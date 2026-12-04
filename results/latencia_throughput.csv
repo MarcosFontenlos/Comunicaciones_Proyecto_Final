@@ -1,0 +1,5 @@
+preset,ms_por_frame,fps,"Coche (6×11,88 Hz)",Dron (3×30 Hz),Buque (6×30 Hz)
+medium,20.051332638887388,49.87199693952552,False,False,False
+veryfast,8.842075694448997,113.0956162960462,True,True,False
+superfast,5.646984027786554,177.08567884722166,True,True,False
+ultrafast,3.722069444443656,268.66774382536323,True,True,True

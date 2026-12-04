@@ -1,0 +1,8 @@
+escenario,enlace,min_ms,tipico_ms,max_ms,cuello,nota
+Coche: borde (sin red),—,111.24874473064337,123.01715986953316,194.78557500842297,captura,percepción y decisión a bordo
+Coche: nube 5G,5G,131.24874473064335,163.01715986953315,254.78557500842297,captura,teleoperación u offload
+Dron: O4 (live view),O4,120.0,160.0,260.0,enlace,130 ms declarados; incluye captura y códec
+Dron: 5G,5G,80.40699388889254,112.17540902778234,203.94382416667213,captura,3 cámaras a 30 fps
+Buque: Iridium,Iridium,166.31098888888826,287.055402777777,467.7998166666657,enlace,6 cámaras; Iridium Certus 700
+Buque: VSAT GEO,VSAT GEO,316.31098888888823,387.055402777777,517.7998166666657,enlace,"GEO, 35.786 km"
+Buque: Starlink,Starlink,78.31098888888826,107.05540277777699,197.79981666666572,captura,LEO
