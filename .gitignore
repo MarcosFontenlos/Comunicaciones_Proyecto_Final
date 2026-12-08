@@ -42,3 +42,7 @@ Thumbs.db
 *.synctex.gz
 *.toc
 *.xdv
+
+# Backups de editor
+*safeBackup*
+*-marcos-*

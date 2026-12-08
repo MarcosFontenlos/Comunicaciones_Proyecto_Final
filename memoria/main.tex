@@ -652,39 +652,48 @@ el 4K debe grabarse a bordo y descargarse al aterrizar, o transmitirse por un
 enlace dedicado o una red móvil.
 
 \subsection{Marino}
-El Mayflower documentado tiene 352 kbps de subida. El \textit{bundle} mínimo
-(6 cámaras a 2 Mbps + LiDAR de 5 Mbps + pistas) es 17,1 Mbps, 49 veces el
-enlace; el máximo (8 Mbps por cámara + LiDAR de 20 Mbps) es 68,1 Mbps, 193
-veces. Solo el procesado (0,1 Mbps) y una cámara a 256 kbps caben. Un VSAT GEO
-de 2 Mbps declarados tampoco admite el mínimo; Starlink de 15 Mbps se queda
-por debajo de 17,1 Mbps; el enlace LEO de 104 Mbps sí podría con el máximo,
-pero no es la tasa contratada. La tabla \ref{tab:mayflower_resultados} resume
-el veredicto. El crudo se guarda en los 15 dispositivos de borde y se descarga
-en puerto.
+El Mayflower documentado tiene 352 kbps de subida. La tabla
+\ref{tab:mayflower_resultados} desglosa el \textit{bundle}: con 2, 4 u 8 Mbps
+por cámara y 5, 10 o 20 Mbps de LiDAR, el total va de 17,1 a 68,1 Mbps, entre
+49 y 193 veces el enlace. Solo el procesado (pistas + AIS, 0,17 Mbps) y una
+cámara a 256 kbps con AIS (0,33 Mbps, sin pistas) caben; si se añaden las
+pistas, la cámara de 256 kbps ya no cabe. El Iridium Certus 700 está pensado
+para voz y datos esenciales, no para vídeo.
 
 \begin{table}[htbp]
   \centering
-  \caption{Bundles del Mayflower frente al enlace Iridium.}
+  \caption{Desglose del bundle del Mayflower y veredicto frente a Iridium.}
   \label{tab:mayflower_resultados}
   \footnotesize
-  \setlength{\tabcolsep}{3pt}
-  \begin{tabularx}{\columnwidth}{@{}Xrrr@{}}
+  \setlength{\tabcolsep}{2pt}
+  \begin{tabularx}{\columnwidth}{@{}Xrrrrr@{}}
     \toprule
-    Bundle & Mbps & Iridium & Starlink \\
-           &      & 0,352   & 15 \\
+    Bundle & Cámaras & LiDAR & Radar+AIS & Total & Iridium \\
+           & (Mbps)  & (Mbps) & (Mbps)   & (Mbps) & 0,352 \\
     \midrule
-    Vídeo mínimo (2 Mbps/cám.) & 17,1 & No & No \\
-    Vídeo máximo (8 Mbps/cám.) & 68,1 & No & No \\
-    Una cámara 256 kbps        & 0,26 & Sí & Sí \\
-    Procesado (pistas + AIS)   & 0,10 & Sí & Sí \\
+    Mínimo (2/5)   & 12 &  5 & 0,17 & 17,1 & 49$\times$  \\
+    Medio (4/10)   & 24 & 10 & 0,17 & 34,1 & 97$\times$  \\
+    Máximo (8/20)  & 48 & 20 & 0,17 & 68,1 & 193$\times$ \\
+    Procesado      & -- & -- & 0,17 & 0,17 & 0,5$\times$  \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-La lectura es que el buque autónomo no puede subir el vídeo de sus cámaras:
-debe procesar a bordo, enviar detecciones y telemetría y guardar el crudo. La
-limitación no es la modulación ni la antena, sino el enlace contratado: el
-Iridium Certus 700 está pensado para voz y datos esenciales, no para vídeo.
+Un VSAT GEO de 2 Mbps declarados tampoco admite el mínimo; Starlink de
+15 Mbps se queda por debajo de 17,1 Mbps; el enlace LEO de 104 Mbps sí podría
+con el máximo, pero no es la tasa contratada. La latencia típica es de
+287 ms con Iridium, 387 ms con GEO y 107 ms con Starlink: la teleoperación
+fina solo es razonable con LEO. El crudo se guarda en los 15 dispositivos de
+borde y se descarga en puerto.
+
+La arquitectura práctica es híbrida: Iridium para seguridad, control y
+telemetría; Starlink o VSAT para el envío masivo cuando hay cobertura;
+procesado en el borde y ROI/evento para reducir el bundle. Si las cámaras
+fueran de 8 Mbps, el mínimo subiría a 53,1 Mbps (151 veces el enlace) y ni el
+Starlink declarado de 15 Mbps lo admitiría: haría falta un enlace dedicado de
+~100 Mbps. La limitación no es la modulación ni la antena, sino el enlace
+contratado: el buque debe decidir qué sale en tiempo real y qué se queda a
+bordo.
 
 \subsection{Qué se envía en tiempo real y qué se guarda a bordo}
 La tabla \ref{tab:tiempo_real} resume la decisión para los tres dominios.

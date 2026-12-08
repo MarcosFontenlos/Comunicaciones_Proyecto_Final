@@ -118,6 +118,49 @@ Errores y detección:
 - Codificación de acentos al editar la bitácora desde PowerShell (error de herramienta): se detectó por los caracteres `?` en el diff; se corrigió usando el editor UTF-8.
 - Inventario genérico del buque (error conceptual de la IA): se detectó al revisar el dominio con el usuario; no había un modelo documentado. Se sustituyó por el Mayflower MAS400 y se citaron IBM/ProMare, Wärtsilä y Thales/Iridium.
 
+Revisión de prompts de código
+-----------------------------
+
+Caso 1. Inventario sin nuscenes-devkit (01)
+- Prompt: «Lee v1.0-mini sin nuscenes-devkit, agrupa por escena y canal y contrasta los bytes con los timestamps.»
+- Generado: lectura directa de sample_data, sample, calibrated_sensor y sensor; MB/s, Mbps y factor crudo/almacenado.
+- Error: los huecos entre escenas inflaban la duración; se detectó al comparar la duración con los timestamps y se corrigió agrupando por escena.
+- Validación: 217,18 Mbps y pruebas de tests/test_inventory.py.
+
+Caso 2. Compresión H.264, LiDAR y radar (02)
+- Prompt: «Mide H.264 CRF 23/28/32 con PSNR/SSIM, LiDAR con cuantización, vóxel y zlib, y radar con zlib.»
+- Generado: extracción de frames, ffmpeg, cuantización int16, Chamfer y presets.
+- Error: se trataban 24 keyframes como 2 s a 12 Hz cuando los keyframes son a 2 Hz; se detectó al comparar la tasa de la muestra con el inventario y se documentó que se extrapola el ratio, no la tasa absoluta.
+- Error de entorno: zlib 1.3.1 frente a zlib-ng cambia el LiDAR de 16,898 a 16,633 Mbps; se detectó al repetir en Python 3.11 y se anotó.
+- Validación: PSNR/SSIM/Chamfer y perfil equilibrado 33,80 Mbps.
+
+Caso 3. Saturación 5G (05)
+- Prompt: «Calcula con cuántos coches se satura un sector 5G de 40 MHz reutilizando el enlace de 04a.»
+- Generado: reparto ortogonal, capacidad agregada, tablas y figuras por distancia, separación, ciclo de trabajo y MU-MIMO.
+- Error: float() sobre un array en sector_capacity_mbps; se detectó por la traza y se corrigió devolviendo el array.
+- Error: celdas duplicadas al insertar la comparación 5G; se detectó contando celdas y encabezados repetidos y se corrigió insertando solo tras fig.savefig.
+- Validación: 1/2/4 coches a 1 km; 7 con ROI/evento; CSV saturacion_5g_*.csv.
+
+Caso 4. ROI y evento (03)
+- Prompt: «Implementa ROI y evento sobre nuScenes, mide la tasa y compárala con los perfiles de compresión.»
+- Generado: recorte 60 % × 70 %, H.264 CRF 28, umbral de 10 m y tabla de bundles.
+- Decisión: ROI geométrica fija, no semántica, para aislar el efecto del recorte; se documentó que pierde el perímetro.
+- Validación: 46,2 % de vídeo, 39,7 dB, 0,959 SSIM, 55,9 % de samples; 12,2 Mbps y 3,0 Mbps estricto.
+
+Caso 5. Buque autónomo (04c)
+- Prompt: «No inventes sensores: usa un buque autónomo documentado y dimensiona su enlace satelital.»
+- Generado: Mayflower MAS400 con 6 cámaras, RS24, LiDAR, AIS e Iridium Certus 700.
+- Error: el inventario genérico anterior (6 × 8 Mbps) no tenía fuente; se detectó al revisar el dominio y se sustituyó por el Mayflower con fuentes.
+- Validación: bundle mínimo 17,1 Mbps (49×); solo procesado (0,17 Mbps) y una cámara de 256 kbps sin pistas.
+
+Caso 6. Latencia (06)
+- Prompt: «Calcula la latencia de extremo a extremo para coche, dron y buque.»
+- Generado: presupuesto de captura, compresión, enlace, borde y decodificación.
+- Error conceptual: confundir throughput con latencia; se detectó al leer el resultado y se separó en dos tablas.
+- Validación: coche 123/163 ms; dron 160/112; buque 287/387/107; latencia_resumen.csv.
+
+Lección general: los prompts funcionaron mejor cuando fijaban el escenario, la fuente y el criterio de validación; los errores más repetidos fueron de unidades, de índice de celdas y de confundir una cota con una medida.
+
 Correcciones y aprendizajes
 ---------------------------
 
