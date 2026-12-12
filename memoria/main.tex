@@ -44,6 +44,7 @@
     sorting=none
 ]{biblatex}
 \addbibresource{reference.bib}
+\renewcommand*{\bibfont}{\footnotesize}
 
 \usepackage{hyperref}
 \hypersetup{
@@ -143,7 +144,7 @@ los sensores se muestra en la figura \ref{sensors} y una muestra de la imagen de
 \end{figure}
 
 \subsection{Modelo del dron}
-Se ha escogido un DJI Matrice 4E porque, frente al estándar de una sola
+Se ha escogido un DJI Matrice 4E \ref{dronma} porque, frente al estándar de una sola
 cámara, utiliza tres cámaras en paralelo: una gran angular como principal y
 dos telecámaras para inspección a media y larga distancia. Sus especificaciones
 se resumen en las tablas \ref{tab:matrice4e_camaras} y
@@ -168,6 +169,12 @@ se resumen en las tablas \ref{tab:matrice4e_camaras} y
     \bottomrule
   \end{tabularx}
 \end{table}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{DJI-Matrice-4E.jpg}
+    \caption{Matrice 4e}
+    \label{dronma}
+\end{figure}
 
 \begin{table}[htbp]
   \centering
@@ -194,7 +201,7 @@ se resumen en las tablas \ref{tab:matrice4e_camaras} y
 \end{table}
 
 \subsection{Modelo del buque}
-El caso marítimo se modela sobre el Mayflower Autonomous Ship (MAS400), un
+El caso marítimo se modela sobre el Mayflower Autonomous Ship (MAS400) \ref{fig:mayflower}, un
 trimarán autónomo de 15 m y 5 t. Su documentación fija los siguientes sensores:
 6 cámaras, radar Wärtsilä RS24, LiDAR, AIS, GNSS y estación meteorológica Gill GMX500; el enlace es
 un Thales VesseLINK 700 sobre Iridium Certus 700, con 352 kbps de subida,
@@ -223,7 +230,12 @@ datos.
     \bottomrule
   \end{tabularx}
 \end{table}
-
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{MAS_Unmanned_Seatrials_AI_March2021IBM.jpg}
+    \caption{Mayflower MA400}
+    \label{fig:mayflower}
+\end{figure}
 \section{Metodología}
 \subsection{Inventario}
 El database de nuScenes distingue entre \textit{samples} (keyframes a 2 Hz) y
@@ -272,10 +284,11 @@ prácticamente lo mismo que el primero; los radares son una fracción pequeña c
 En el segundo notebook (\texttt{02\_compresion.ipynb}) se exploran distintas formas de reducir la tasa de los datos que reciben los sensores para su posterior envío hacia el mundo exterior. 
 La idea es tomar fragmentos reales del dataset, pasarlos por un codificador y estimar cuántos Mbps serían necesarios para transmitir toda esa información con una cierta calidad. En este apartado es especialmente relevante la transmisión y compresión de vídeo ya que parece improbable que las medidas del LiDAR o de RADAR tengan que ser enviadas en tiempo real para alguna característica. Sin embargo, la señal de la cámara puede ser útil a distancia (e.g. modo centinela propuesto por Tesla). 
 
-\subsubsection{Compresión de vídeo}
+\subsubsection{Compresión de sensores}
 Para la compresión de vídeo se toman las 6 cámaras en varias escenas y 24 fotogramas por cámara (2 s a 12 Hz) y se codifican con H.264 \cite{ITU_H264_2024} con CRF 23, 28 y 32. La calidad se mide contra los JPEG originales con PSNR y SSIM.
-
-\subsubsection{Compresión de LiDAR y radar}
+\\
+\vspace{0.2pt}
+\\
 El LiDAR se guarda en ficheros \texttt{.pcd.bin} con cinco campos
 \textit{float32} por punto (x, y, z, intensidad, anillo). Cada coordenada se
 divide en pasos de $1/s [m]$ y se guarda redondeándolo como \texttt{int16}
@@ -296,22 +309,26 @@ procesadas, no se pierde información.
 
 \subsubsection{Segunda compresión: ROI y eventos}
 La ROI (\textit{Region of Interest}, región de interés) es la parte de la
-imagen que contiene la información útil para la conducción. En este trabajo no
-se detecta semánticamente: se recorta siempre la misma zona de las tres
+imagen que contiene la información útil para la conducción (\texttt{03\_reduccion\_roi\_evento.ipynb}). En este trabajo no
+se detecta semánticamente ya que queda fuera del alcance del proyecto. Aquí se recorta siempre la misma zona de las tres
 cámaras frontales, el 60\,\% central del ancho y el 70\,\% inferior de la
 altura, que es donde aparecen la calzada y los obstáculos próximos. El recorte
 se codifica con H.264 CRF 28 y se compara con la imagen completa codificada
 con el mismo CRF; la tasa del ROI se obtiene como el cociente entre ambos
 tamaños y la calidad se mide con PSNR y SSIM entre el recorte original y el
-decodificado, dentro de la propia ROI. Sobre esa base se añade un filtro de
-evento: se envía el \textit{sample} completo solo cuando hay un peatón o
+decodificado, dentro de la propia ROI.
+\\
+\vspace{0.2pt}
+\\
+Sobre esta base se añade un filtro de
+evento. Se envía el \textit{sample} completo solo cuando hay un peatón o
 ciclista a menos de 10 m o un vehículo a menos de 5 m; el resto se guarda a
 bordo. La tasa media resulta de multiplicar la del ROI por la fracción de
 \textit{samples} con evento. El ROI es geométrico y fijo, no sigue a los
-objetos: se pierde el campo de visión periférico y la calidad se evalúa solo
-dentro del recorte.
+objetos, se pierde el campo de visión periférico y la calidad se evalúa solo
+dentro del recorte. Antes de celebrar el gran recorte de datos que queremos hacer sería importante definir para qué queremos enviar los datos y cuales son relevantes. Aunque este es un ejercicio más teórico que práctico escoger o combinar las técnicas de compresión anteriores pierde el sentido si no tenemos una finalidad clara para esos datos.  
 
-\subsection{Cálculo de compresión para tiempo real}
+\subsubsection{Cálculo de compresión para tiempo real}
 Para una aplicación en tiempo real hay que comprobar si la compresión puede
 seguir el ritmo de captura. El coste se mide con \texttt{perf\_counter}, se
 toma la mediana de cinco repeticiones y se expresa por fotograma; la capacidad
@@ -387,27 +404,29 @@ N &= -174+10\log_{10}(B)+F,\\
 C(d) &= \frac{\eta B\log_2\left(1+10^{\gamma(d)/10}\right)}{\xi},
 \end{aligned}
 \end{equation}
-Los parámetros se recogen en la tabla \ref{tab:parametros_coche}.
+Los parámetros se recogen en la tabla \ref{tab:parametros_enlaces}.
 
 \begin{table}[htbp]
   \centering
-  \caption{Parámetros del enlace ascendente 5G del vehículo.}
-  \label{tab:parametros_coche}
+  \caption{Parámetros de los enlaces del coche y del dron.}
+  \label{tab:parametros_enlaces}
   \footnotesize
   \setlength{\tabcolsep}{3pt}
-  \begin{tabularx}{\columnwidth}{@{}Xr@{}}
+  \begin{tabularx}{\columnwidth}{@{}Xrr@{}}
     \toprule
-    Parámetro & Valor \\
+    Parámetro & Coche & Dron \\
     \midrule
-    Banda                      & n78, 3,5 GHz \\
-    Ancho de banda ascendente  & 40 MHz \\
-    PIRE del terminal          & 23 dBm \\
-    Ganancia de la estación base & 15 dBi \\
-    Figura de ruido            & 7 dB \\
-    Pérdidas de implementación & 3 dB \\
-    Margen de interferencia    & 3 dB \\
-    Eficiencia $\eta$ / sobrecarga $\xi$ & 0,5 / 1,2 \\
-    Distancia de referencia    & 1 km \\
+    Banda                      & n78, 3,5 GHz & 2,4 GHz (CE) \\
+    Ancho de banda             & 40 MHz & 20 MHz \\
+    PIRE                       & 23 dBm & 20 dBm \\
+    Ganancia de recepción      & 15 dBi & 10 dBi \\
+    Figura de ruido            & 7 dB & 6 dB \\
+    Pérdidas de implementación & 3 dB & 3 dB \\
+    Margen de interferencia    & 3 dB & 0 dB \\
+    Eficiencia / sobrecarga    & 0,5 / 1,2 & 0,5 / 1,2 \\
+    Alturas BS / UT            & 25 / 1,5 m & --- \\
+    Modelo de propagación      & UMa LOS/NLOS & FSPL \\
+    Distancia de referencia    & 1 km & 5 km \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -447,7 +466,8 @@ despejada, por lo que se modela con pérdida de espacio libre:
 PL(d)=32{,}44+20\log_{10}\!\left(d_{\mathrm{km}}\right)
 +20\log_{10}\!\left(f_{\mathrm{MHz}}\right).
 \end{equation}
-La tabla \ref{tab:parametros_dron} recoge los parámetros del enlace y la
+El 5G usa la misma pérdida de espacio libre que el O4, porque el dron vuela con línea de vista; no se le aplica UMa, pensado para un terminal a 1,5 m.
+La tabla \ref{tab:parametros_enlaces} recoge los parámetros de ambos enlaces y la
 capacidad se calcula con la misma cadena de Shannon que en el enlace
 terrestre. El alcance se obtiene con la condición de demanda y el límite de
 12 km CE del fabricante.
@@ -459,35 +479,13 @@ interferencia real de la banda ISM de 2,4 GHz (que no se modela) y el
 comportamiento adaptativo del O4, que reduce resolución y \textit{bitrate}
 con la distancia mientras el modelo supone demanda constante. Además este enlace solo contempla la información desde el dron hasta el mando, para enviarla a un servidor requerimos de un segundo enlace.
 
-\begin{table}[htbp]
-  \centering
-  \caption{Parámetros del enlace O4 Enterprise en CE (2,4 GHz).}
-  \label{tab:parametros_dron}
-  \footnotesize
-  \setlength{\tabcolsep}{3pt}
-  \begin{tabularx}{\columnwidth}{@{}Xr@{}}
-    \toprule
-    Parámetro & Valor \\
-    \midrule
-    Banda & 2,4 GHz (CE) \\
-    Ancho de banda & 20 MHz \\
-    PIRE & 20 dBm \\
-    Ganancia de recepción & 10 dBi \\
-    Figura de ruido & 6 dB \\
-    Margen de interferencia & 0 dB \\
-    Eficiencia / sobrecarga & 0,5 / 1,2 \\
-    Modelo de propagación & FSPL \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
-
 \subsection{Marino}
 No hay inventario medido ni compresión propia: se usan las hojas de
 características y la documentación del Mayflower. Las 6 cámaras están
 documentadas, pero IBM no publica su \textit{bitrate}; se usan tres escenarios
 (2, 4 y 8 Mbps por cámara). El LiDAR se modela con 5--20 Mbps comprimido; el
 radar RS24 se procesa a bordo y solo se suben pistas (0,1 Mbps); AIS, GNSS y
-telemetría suman 0,073 Mbps. La demanda es la suma de esos sensores.
+telemetría suman 73 bps. La demanda es la suma de esos sensores.
 \\
 \vspace{0.2pt}
 \\
@@ -531,15 +529,15 @@ La segunda compresión (ROI + evento) reduce el vídeo al 46,2 \% y la tasa
 total a 12,2 Mbps ($-94{,}4$ \%; 3,0 Mbps con umbral estricto), por debajo
 del perfil agresivo. El filtro de evento selecciona el 55,9 \% de los
 \textit{samples} en el entorno urbano del dataset (13,9 \% con el umbral
-estricto de 7 m). El método se detalla en la sección de compresión.
+estricto de 7 m). De nuevo esta compresión está extremadamente ligada a la información que nos resulte interesante mandar a través del enlace. Dependiendo de la casuística los parámetros de esta compresión pueden cambiar pero digamos que, como norma este tipo de compresión es una capa más que debemos de gestionar a la hora de procesar nuestros datos para el envío. 
 \\
 \vspace{0.2pt}
 \\
-El enlace terrestre no asigna al 5G una tasa nominal: estima la capacidad que
+El enlace terrestre no asigna al 5G una tasa nominal sino que estima la capacidad que
 el enlace Uu de subida puede sostener a cada distancia. La demanda procede del
-inventario y de los perfiles; la capacidad se obtiene con UMa LOS/NLOS y
+inventario y de los perfiles mencionados anteriormente; la capacidad se obtiene con UMa LOS/NLOS y
 Shannon con $\eta=0{,}5$ y $\xi=1{,}2$. El resultado es una curva
-capacidad-distancia y un alcance por perfil, no un único valor. Quedan fuera
+capacidad-distancia y un alcance por perfil. Quedan fuera
 la interfaz PC5/ITS-G5 y el acceso web posterior al servidor. La figura
 \ref{fig:link_terrestre} muestra la curva.
 
@@ -554,9 +552,7 @@ Con 40 MHz de \textit{uplink}, 23 dBm en el UE y 15 dBi en el gNB, la
 capacidad a 1 km es de 100,58 Mbps en LOS y 0,32 Mbps en NLOS. El perfil
 equilibrado, con 33,80 Mbps, alcanza 3,37 km en LOS y 0,25 km en NLOS; la
 línea base de 217,18 Mbps se queda en 0,11 km, mientras que los perfiles
-conservador y agresivo llegan a 2,16 y 4,28 km. A 1 km, el equilibrado usa el
-33,6 \% de la capacidad, lo que deja margen; la sensibilidad a $\eta$ entre
-0,4 y 0,6 mueve su alcance entre 3,02 y 3,66 km.
+conservador y agresivo llegan a 2,16 y 4,28 km.
 \\
 \vspace{0.2pt}
 \\
@@ -565,34 +561,30 @@ UMa NLOS pierde 141,7 dB frente a 104,9 dB en LOS (unos 37 dB más) y la
 capacidad cae de 100,58 a 0,32 Mbps; como la probabilidad de LOS del modelo
 UMa a 1 km es de aproximadamente el 2 \%, en urbano denso el NLOS es lo
 frecuente. Recuperar cobertura exigiría mMIMO, densificación o bandas más
-bajas, nada de lo cual está en el modelo. A ello se suman los supuestos: los
-40 MHz dependen del operador, Shannon con $\eta=0{,}5$ es una cota de
+bajas, nada de lo cual está en el modelo. A ello se suman los supuestos de que los
+40 MHz dependen del operador y que Shannon con $\eta=0{,}5$ es una cota de
 planificación y no se modelan MIMO, \textit{scheduling}, carga de celda ni
 \textit{shadowing}. La conclusión práctica es que la compresión no es un
-adorno: sin ella el enlace solo es usable a 110 m; con el perfil equilibrado
+adorno sino que es necesaria para estos sensores, sin ella el enlace solo es usable a 110 m; con el perfil equilibrado
 pasa a 3,37 km en LOS.
 \\
 \vspace{0.2pt}
 \\
 El análisis de saturación de red muestra que la compresión resuelve el enlace
-de un solo vehículo, pero no la capacidad agregada: reduce la demanda por
-coche, pero no aumenta los 36 MHz útiles que comparten todos. En un sector 5G
+para un solo vehículo, pero no la capacidad agregada por lo que deberíamos estudiar como varios vehículos podrían compartir el ancho de banda de la red. En un sector 5G
 de 40 MHz y a 1 km del gNB, los perfiles conservador, equilibrado y agresivo
 admiten 1, 2 y 4 coches simultáneos, mientras que la línea base no admite
 ninguno. En una carretera con 50 m de separación, la saturación llega tras 3,
 5 y 8 coches (0,15, 0,25 y 0,40 km de vía). En una vía multicarril o de
 tráfico denso, con 100--200 coches por kilómetro, la demanda agregada de los
-perfiles comprimidos supera la capacidad útil del sector entre 15 y 97 veces.
+perfiles comprimidos supera la capacidad útil del sector esto implica que es inviable con la infraestructura de red actual enviar semejante cantidad de información por un enlace 5G desde varios vehículos simultáneos. 
 \\
 \vspace{0.2pt}
 \\
-La conclusión es que el envío continuo del conjunto completo de datos desde
-todos los vehículos no es viable a escala de red: la compresión es condición
-necesaria, pero no suficiente. El resultado es una cota de planificación por
-sector y portador, con transmisión continua al 100 \% de la tasa. Para subir
-datos desde todos los vehículos hacen falta mecanismos de reducción de la
-carga agregada y una gestión separada de qué se envía. Mandar semejante
-cantidad de datos, incluso comprimidos, no es viable de forma continua para
+Para subir
+datos desde todos los vehículos harían falta mecanismos de reducción de la
+carga agregada y una gestión separada de qué se envía, es decir, extender nuestra compresión por ROI para solo mandar mensajes relevantes para el entorno. Mandar semejante
+cantidad de datos sin filtrar, incluso comprimidos, no es viable de forma continua para
 varios coches en una red 5G al uso.
 
 \subsection{Aéreo}
@@ -600,10 +592,8 @@ Los resultados del DJI Matrice 4E en configuración CE muestran que el O4 es
 suficiente para el control y el \textit{live view} de una cámara, pero no para
 4K ni varias cámaras simultáneas. Con un \textit{stream} 1080p30 (12,5 Mbps
 con control), el alcance es de 9,25 km; con tres \textit{streams} (36,5 Mbps),
-cae a 2,81 km. A la distancia de referencia de 5 km, la capacidad es de
-23,8 Mbps: un \textit{stream} ocupa el 52 \% y es viable; tres \textit{streams}
-el 153 \%, de modo que la saturación aparece antes. El alcance de 9,25 km
-queda por debajo de los 12 km del fabricante porque el modelo exige mantener
+cae a 2,81 km. El alcance de 9,25 km
+queda por debajo de los 12 km del fabricante porque nuestro modelo exige mantener
 12,5 Mbps de forma sostenida, mientras que el dato de DJI es alcance máximo de
 transmisión, no un \textit{bitrate} garantizado. La tabla
 \ref{tab:enlace-aereo} resume los perfiles y la figura \ref{fig:link_aereo}
@@ -618,7 +608,7 @@ muestra las curvas.
   \label{tab:enlace-aereo}
   \begin{tabularx}{\columnwidth}{@{}Xrrr@{}}
     \toprule
-    Perfil & Demanda & Alcance & Uso \\
+    Perfil & Demanda & Alcance & Uso a los 5km \\
            & (Mbps)  & CE (km) & (\%) \\
     \midrule
     Live $1\times$1080p30 & 12,5  & 9,25 & 52  \\
@@ -641,23 +631,22 @@ El vídeo 4K no es un caso de \textit{live view}, sino de descarga de
 grabación; el enlace no se diseñó para eso. H.265 de una cámara (40,5 Mbps)
 alcanza 2,36 km; H.264 (60,5 Mbps) se queda en 1,01 km; tres cámaras 4K H.265
 (120,5 Mbps) no caben ni a corta distancia. La comparación con la curva FCC
-(5,8 GHz, 33 dBm) confirma que la limitación es regulatoria: en Europa aplica
-CE. Frente a un \textit{uplink} 5G n78 de 40 MHz, el O4 solo gana en el perfil
-de una cámara (9,25 frente a 4,92 km); el 5G supera al O4 en tres cámaras
-(3,25 frente a 2,81 km), 4K H.265 (3,09 frente a 2,36 km), 4K H.264 (2,20
-frente a 1,01 km) y 4K de tres cámaras (0,68 frente a 0 km). A 5 km, el O4
-entrega 23,8 Mbps y el 5G 11,9 Mbps. La consecuencia práctica es que el O4
-debe reservarse para control y \textit{live view} de una cámara, mientras que
-el 4K debe grabarse a bordo y descargarse al aterrizar, o transmitirse por un
-enlace dedicado o una red móvil.
+(5,8 GHz, 33 dBm para Estados Unidos) confirma que la limitación es regulatoria,
+y en Europa aplica CE. Frente a un \textit{uplink} 5G n78 de 40 MHz evaluado
+con la misma pérdida de espacio libre, el 5G supera al O4 en todos los
+perfiles: 11,6 frente a 9,25 km con una cámara, 5,1 frente a 2,81 km con tres
+y 4,6 frente a 2,36 km con 4K H.265; a 5 km, el 5G entrega 37,2 Mbps y el O4
+23,8 Mbps. La ventaja del O4 no es radioeléctrica sino operativa: funciona sin
+red, sin SIM y sin depender de cobertura. Por eso el O4 queda para control y
+\textit{live view}, el 5G para subir 4K o varias cámaras, y el 4K se graba a bordo.
 
 \subsection{Marino}
 El Mayflower documentado tiene 352 kbps de subida. La tabla
 \ref{tab:mayflower_resultados} desglosa el \textit{bundle}: con 2, 4 u 8 Mbps
 por cámara y 5, 10 o 20 Mbps de LiDAR, el total va de 17,1 a 68,1 Mbps, entre
-49 y 193 veces el enlace. Solo el procesado (pistas + AIS, 0,17 Mbps) y una
-cámara a 256 kbps con AIS (0,33 Mbps, sin pistas) caben; si se añaden las
-pistas, la cámara de 256 kbps ya no cabe. El Iridium Certus 700 está pensado
+49 y 193 veces el enlace. Solo el procesado (pistas + AIS, 0,10 Mbps) y una
+cámara a 256 kbps con AIS (0,26 Mbps, sin pistas) caben; si se añaden las
+pistas, la cámara de 256 kbps ya no cabe (0,36 Mbps). El Iridium Certus 700 está pensado
 para voz y datos esenciales, no para vídeo.
 
 \begin{table}[htbp]
@@ -671,10 +660,10 @@ para voz y datos esenciales, no para vídeo.
     Bundle & Cámaras & LiDAR & Radar+AIS & Total & Iridium \\
            & (Mbps)  & (Mbps) & (Mbps)   & (Mbps) & 0,352 \\
     \midrule
-    Mínimo (2/5)   & 12 &  5 & 0,17 & 17,1 & 49$\times$  \\
-    Medio (4/10)   & 24 & 10 & 0,17 & 34,1 & 97$\times$  \\
-    Máximo (8/20)  & 48 & 20 & 0,17 & 68,1 & 193$\times$ \\
-    Procesado      & -- & -- & 0,17 & 0,17 & 0,5$\times$  \\
+    Mínimo (2/5)   & 12 &  5 & 0,10 & 17,1 & 49$\times$  \\
+    Medio (4/10)   & 24 & 10 & 0,10 & 34,1 & 97$\times$  \\
+    Máximo (8/20)  & 48 & 20 & 0,10 & 68,1 & 193$\times$ \\
+    Procesado      & -- & -- & 0,10 & 0,10 & 0,3$\times$  \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -715,37 +704,21 @@ La tabla \ref{tab:tiempo_real} resume la decisión para los tres dominios.
   \end{tabularx}
 \end{table}
 
-\section{Conclusiones}
-La compresión reduce la demanda del coche de 217,2 a 33,8 Mbps (6,43$\times$)
-y, con ROI y eventos, a 12,2 Mbps ($-94{,}4$ \%). Para un solo vehículo, el
-perfil equilibrado permite 3,37 km en LOS, pero solo 0,25 km en NLOS: el
-enlace es una cota superior condicionada a la línea de vista. En cómputo,
-\textit{veryfast} permite comprimir las seis cámaras en tiempo real.
-\\
-\vspace{0.2pt}
-\\
-La compresión no resuelve la red. Un sector 5G de 40 MHz admite 1, 2 y 4
-coches a 1 km según el perfil, y una vía con 100--200 coches por kilómetro
-sobrecarga el sector entre 15 y 97 veces. El envío continuo de todos los
-sensores no es viable; hacen falta ciclo de trabajo, procesado en el borde,
-más espectro, mMIMO o densificación.
-\\
-\vspace{0.2pt}
-\\
-En el dron, el O4 cubre control y \textit{live view} de una cámara (9,25 km),
-tres cámaras a 2,81 km y no admite 4K. El 5G es mejor para datos pesados a
-corta distancia (3,25 km con tres cámaras, 3,09 km con 4K H.265), mientras que
-el O4 conserva la ventaja de largo alcance y tasa baja. El 4K debe grabarse a
-bordo.
-\\
-\vspace{0.2pt}
-\\
-En el buque, el Mayflower con Iridium Certus 700 (352 kbps) no puede subir ni
-el \textit{bundle} mínimo de 17,1 Mbps: solo caben el procesado (0,1 Mbps) y
-una cámara a 256 kbps. El satélite es el cuello de botella y el crudo debe
-quedarse a bordo. La conclusión común es que la compresión es necesaria pero
-no suficiente: el diseño debe decidir qué sale en tiempo real y qué se guarda.
+\section{Validación}
+Los resultados no son estimaciones: el inventario suma los bytes reales de los ficheros del conjunto de datos sobre la duración medida, y la compresión se contrasta con métricas de calidad —PSNR y SSIM en el vídeo, Chamfer en el LiDAR— y con el tiempo de codificación medido en el equipo de trabajo. Esa comprobación separa lo que el modelo predice de lo que el sistema entrega. La comparación entre capacidad calculada y tasa declarada, en VSAT y Starlink, muestra la distancia entre una cota teórica y un servicio compartido, y justifica dimensionar con la tasa declarada. Queda fuera de esta validación el enlace 5G, que no se ha contrastado con medidas publicadas: el modelo es coherente consigo mismo, pero no está verificado contra la realidad.
 
+\section{Limitaciones}
+Las cifras son cotas, no medidas. El filtrado por evento se apoya en las anotaciones del conjunto de datos, es decir, en un detector perfecto; un detector real añadiría falsos negativos, que son eventos que no se envían, y falsos positivos, que aumentan la tasa, además de su propio coste de cómputo. La muestra es reducida y urbana, así que la fracción de evento no se traslada sin más a una autopista, y la región de interés se codificó en pocas escenas. El enlace se modela con Shannon y sin desvanecimiento, MIMO, planificación ni traspaso, con anchos de banda y potencias que son supuestos o máximos normativos; el 5G aéreo usa la misma pérdida de espacio libre que el O4 y sin el diagrama del gNB, así que su alcance es una cota superior. El tiempo real se midió en un equipo de escritorio y no en un SoC embebido. A ello se suman decisiones de compromiso: solo cámaras frontales, y el 4K y el crudo se quedan a bordo.
+
+\section{Conclusiones}
+
+Conocer el presupuesto de ancho de banda, tipo de enlace y capacidad para un vehículo autónomo es esencial para establecer y estimar qué información puede ofrecer uno de estos vehículos a su entorno o a la red móvil. Pese a que el cálculo de capacidad de enlace puede realizarse sabiendo la tipología del mismo y estableciendo unas condiciones de operación básicas esta información solo nos sirve mayormente como referencia para el diseño de las comunicaciones, especialmente como factor limitante. 
+\paragraph{}
+A partir del cálculo anterior es posible entonces diseñar y concretar qué información tiene sentido enviar hacia fuera del vehículo y por cual tipo de enlace debe de hacerse. Esta información variará enormemente dependiendo del objetivo de nuestro vehículo y de su arquitectura. Es evidente que no siempre es necesario la información de todos los sensores pero sí que es vital conocer las limitaciones de nuestra conexión.
+\paragraph{}
+
+En definitiva las características de red varían según la plataforma y funcionalidad teniendo cada una sus particularidades y necesidades, por eso, en el diseño de un vehículo autónomo es 
+esencial tener claro el marco de comunicaciones a utilizar. 
 \printbibliography
 
 \end{document}
