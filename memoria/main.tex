@@ -25,6 +25,7 @@
 \setlength{\parskip}{2pt}
 
 \usepackage{graphicx}
+\graphicspath{{../results/}{images/}}
 \usepackage{subcaption}
 \usepackage{float}
 \usepackage{booktabs}
@@ -45,6 +46,8 @@
 ]{biblatex}
 \addbibresource{reference.bib}
 \renewcommand*{\bibfont}{\footnotesize}
+\setlength{\bibitemsep}{0pt}
+\setlength{\bibparsep}{0pt}
 
 \usepackage{hyperref}
 \hypersetup{
@@ -466,7 +469,7 @@ despejada, por lo que se modela con pérdida de espacio libre:
 PL(d)=32{,}44+20\log_{10}\!\left(d_{\mathrm{km}}\right)
 +20\log_{10}\!\left(f_{\mathrm{MHz}}\right).
 \end{equation}
-El 5G usa la misma pérdida de espacio libre que el O4, porque el dron vuela con línea de vista; no se le aplica UMa, pensado para un terminal a 1,5 m.
+El 5G usa la misma pérdida de espacio libre que el O4, porque el dron vuela con línea de vista; no se le aplica UMa.
 La tabla \ref{tab:parametros_enlaces} recoge los parámetros de ambos enlaces y la
 capacidad se calcula con la misma cadena de Shannon que en el enlace
 terrestre. El alcance se obtiene con la condición de demanda y el límite de
@@ -631,8 +634,8 @@ El vídeo 4K no es un caso de \textit{live view}, sino de descarga de
 grabación; el enlace no se diseñó para eso. H.265 de una cámara (40,5 Mbps)
 alcanza 2,36 km; H.264 (60,5 Mbps) se queda en 1,01 km; tres cámaras 4K H.265
 (120,5 Mbps) no caben ni a corta distancia. La comparación con la curva FCC
-(5,8 GHz, 33 dBm para Estados Unidos) confirma que la limitación es regulatoria,
-y en Europa aplica CE. Frente a un \textit{uplink} 5G n78 de 40 MHz evaluado
+(5,8 GHz, 33 dBm para Estados Unidos) confirma que la limitación es regulatoria.
+Frente a un \textit{uplink} 5G n78 de 40 MHz evaluado
 con la misma pérdida de espacio libre, el 5G supera al O4 en todos los
 perfiles: 11,6 frente a 9,25 km con una cámara, 5,1 frente a 2,81 km con tres
 y 4,6 frente a 2,36 km con 4K H.265; a 5 km, el 5G entrega 37,2 Mbps y el O4
@@ -705,7 +708,7 @@ La tabla \ref{tab:tiempo_real} resume la decisión para los tres dominios.
 \end{table}
 
 \section{Validación}
-Los resultados no son estimaciones: el inventario suma los bytes reales de los ficheros del conjunto de datos sobre la duración medida, y la compresión se contrasta con métricas de calidad —PSNR y SSIM en el vídeo, Chamfer en el LiDAR— y con el tiempo de codificación medido en el equipo de trabajo. Esa comprobación separa lo que el modelo predice de lo que el sistema entrega. La comparación entre capacidad calculada y tasa declarada, en VSAT y Starlink, muestra la distancia entre una cota teórica y un servicio compartido, y justifica dimensionar con la tasa declarada. Queda fuera de esta validación el enlace 5G, que no se ha contrastado con medidas publicadas: el modelo es coherente consigo mismo, pero no está verificado contra la realidad.
+Los resultados no son estimaciones: el inventario suma los bytes reales de los ficheros del conjunto de datos sobre la duración medida, y la compresión se contrasta con métricas de calidad —PSNR y SSIM en el vídeo, Chamfer en el LiDAR— y con el tiempo de codificación medido en el equipo de trabajo. Esa comprobación separa lo que el modelo predice de lo que el sistema entrega. La comparación entre capacidad calculada y tasa declarada, en VSAT y Starlink, muestra la distancia entre una cota teórica y un servicio compartido, y justifica dimensionar con la tasa declarada. Al contrario que en el dron, los enlaces declarados por el operador son menores que los calculados. No declaran lo mismo: DJI da un alcance máximo a la tasa mínima, mientras que un operador satelital publica la tasa que garantiza a cada terminal, con el haz repartido entre muchos usuarios. Por eso los 9,25 km del O4 quedan por debajo de los 12 km de la ficha, y los 4,85 y 104 Mbps del VSAT y Starlink superan los 2 y 15 declarados: el cálculo es una cota de alcance o un techo radioeléctrico, nunca una garantía de servicio. Se dimensiona con la tasa declarada y el calculado sirve para comparar diseños. Queda fuera de esta validación el enlace 5G, que no se ha contrastado con medidas publicadas: el modelo es coherente consigo mismo, pero no está verificado contra la realidad.
 
 \section{Limitaciones}
 Las cifras son cotas, no medidas. El filtrado por evento se apoya en las anotaciones del conjunto de datos, es decir, en un detector perfecto; un detector real añadiría falsos negativos, que son eventos que no se envían, y falsos positivos, que aumentan la tasa, además de su propio coste de cómputo. La muestra es reducida y urbana, así que la fracción de evento no se traslada sin más a una autopista, y la región de interés se codificó en pocas escenas. El enlace se modela con Shannon y sin desvanecimiento, MIMO, planificación ni traspaso, con anchos de banda y potencias que son supuestos o máximos normativos; el 5G aéreo usa la misma pérdida de espacio libre que el O4 y sin el diagrama del gNB, así que su alcance es una cota superior. El tiempo real se midió en un equipo de escritorio y no en un SoC embebido. A ello se suman decisiones de compromiso: solo cámaras frontales, y el 4K y el crudo se quedan a bordo.

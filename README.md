@@ -111,5 +111,3 @@ python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.kern
 - El caso autónomo se basa en el Mayflower MAS400: 6 cámaras y radar RS24 documentados, pero IBM no publica el bitrate de las cámaras ni el modelo de LiDAR; se usan escenarios de hoja de características. El enlace Iridium Certus 700 (352 kbps de subida) es el dato documentado; los enlaces VSAT/Starlink son escenarios de mejora.
 - Los parámetros de 5G (40 MHz de uplink), el bitrate de live view del dron y los parámetros de VSAT/Starlink son supuestos o valores declarados por el operador; el presupuesto del buque autónomo es una cota de planificación.
 - El uso de IA y las herramientas empleadas se documentan en `Bitacora_IA.txt`.
-
-Nota: los commits de la memoria y de la presentación no estarán presentes hasta la versión final pues se usa Overleaf y PowerPoint de forma paralela.

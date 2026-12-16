@@ -16,3 +16,6 @@ opencv-python
 open3d
 tqdm
 
+# Tests.
+pytest
+
